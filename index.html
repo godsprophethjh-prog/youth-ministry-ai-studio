@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#4f46e5">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>청소년부 사역 AI 협업 단톡방</title>
@@ -162,7 +160,7 @@
                 <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800/80 space-y-1">
                     <div class="flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-500 font-medium tracking-tight">
                         <span>Youth Ministry AI Studio</span>
-                        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono font-bold">v4.5 Pro</span>
+                        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono font-bold">v4.6 Pro</span>
                     </div>
                     <div class="flex items-center justify-between text-[10px] text-slate-400/90 dark:text-slate-500">
                         <span class="italic font-serif tracking-wide">Crafted by</span>
@@ -193,14 +191,14 @@
                             <h2 id="currentRoomTitle" class="font-bold text-sm sm:text-base truncate text-slate-900 dark:text-white">설교·예배 5단계 (코치 1:1)</h2>
                             <span id="currentRoomMemberCount" class="text-[11px] sm:text-xs font-bold px-1.5 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">2</span>
                         </div>
-                        <!-- 참여 중인 AI 배지 나열 (터치/클릭 시 즉시 @호출) -->
+                        <!-- 참여 중인 AI 배지 나열 + 멤버 관리 버튼 -->
                         <div id="currentRoomMembersPills" class="flex items-center gap-1 mt-1 overflow-x-auto no-scrollbar pb-0.5">
                             <!-- JS로 렌더링 -->
                         </div>
                     </div>
                 </div>
 
-                <!-- 우측 액션 버튼들 (모바일/데스크톱 반응형 최적화) -->
+                <!-- 우측 액션 버튼들 -->
                 <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
                     <button onclick="quickToggleEngine()" id="headerEngineBtn" title="클릭하여 클라우드 Gemini와 로컬 AI 전환" class="hidden sm:flex px-2.5 py-1.5 rounded-xl bg-indigo-100/90 hover:bg-indigo-200/90 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 text-indigo-800 dark:text-indigo-200 border border-indigo-200/80 dark:border-indigo-800 transition text-[11px] font-bold items-center gap-1">
                         <span id="headerEngineLabel">☁️ Gemini 우선</span>
@@ -269,15 +267,14 @@
                 </button>
             </div>
 
-            <!-- 실전 사역 원클릭 템플릿 바 (1:1 전담 즉시 생성) -->
+            <!-- 실전 사역 원클릭 템플릿 바 -->
             <div id="ministryQuickBar" class="hidden bg-emerald-50/90 dark:bg-slate-900/95 border-t border-emerald-200/70 dark:border-slate-800 px-3 sm:px-4 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
                 <span class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 shrink-0 mr-1">⚡ 실전 1:1 작성:</span>
                 <div id="ministryQuickButtons" class="flex items-center gap-1.5"></div>
             </div>
 
-            <!-- 하단 메시지 입력창 (카카오톡 스타일 @멘션 자동완성 팝업 포함) -->
+            <!-- 하단 메시지 입력창 -->
             <footer class="relative bg-white dark:bg-slate-900 border-t border-slate-200/80 dark:border-slate-800 p-2.5 sm:p-4 pb-[max(0.65rem,env(safe-area-inset-bottom))] shrink-0">
-                <!-- @멘션 자동완성 드롭업 리스트 -->
                 <div id="mentionPopup" class="hidden absolute bottom-full left-3 right-3 sm:left-4 sm:right-auto sm:w-80 mb-2 bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden z-30 msg-animate">
                     <div class="px-3 py-1.5 bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200/70 dark:border-slate-700 flex items-center justify-between text-[10px] font-bold text-slate-500 dark:text-slate-400">
                         <span>📣 호출할 동역자 선택</span>
@@ -313,7 +310,7 @@
     <!-- 우측 상단 카톡 스타일 채팅 도착 플로팅 배너 컨테이너 -->
     <div id="chatAlertContainer" class="fixed top-16 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
 
-    <!-- ==================== 모달 1: AI 엔진(Gemini 최우선 / 보조 로컬) 및 부서 배경 설정 ==================== -->
+    <!-- ==================== 모달 1: AI 엔진 및 부서 배경 설정 ==================== -->
     <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden msg-animate">
             <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
@@ -323,7 +320,6 @@
                 <button onclick="closeModal('settingsModal')" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
             </div>
             <div class="p-5 space-y-4 max-h-[75dvh] overflow-y-auto text-sm">
-                <!-- 엔진 선택 탭 -->
                 <div>
                     <label class="block font-bold mb-1.5 text-slate-700 dark:text-slate-200">실행 엔진 선택 (Gemini 최우선 권장)</label>
                     <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800">
@@ -336,7 +332,6 @@
                     </div>
                 </div>
 
-                <!-- 클라우드 Gemini 설정 영역 -->
                 <div id="geminiEngineFields" class="space-y-3">
                     <div class="p-3 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/40 border border-indigo-100 dark:border-indigo-900/60 text-xs text-indigo-900 dark:text-indigo-200 leading-relaxed">
                         모든 단톡방에서 <strong>Gemini 최상위 모델 체인</strong>이 최우선으로 작동하며 실시간 스트리밍으로 빠르게 응답합니다.
@@ -352,7 +347,6 @@
                     </div>
                 </div>
 
-                <!-- 로컬 AI (Ollama) 설정 영역 -->
                 <div id="localEngineFields" class="hidden space-y-3">
                     <div class="p-3 rounded-2xl bg-emerald-50/90 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-900/60 text-xs text-emerald-900 dark:text-emerald-200 leading-relaxed space-y-1">
                         <p class="font-bold">💡 내 PC 로컬 보조 엔진 (Ollama)</p>
@@ -395,7 +389,6 @@
                     ></textarea>
                 </div>
 
-                <!-- 전체 사역 데이터 통합 백업/복원 -->
                 <div class="pt-3 border-t border-slate-200/80 dark:border-slate-800 space-y-2">
                     <div class="flex items-center justify-between">
                         <span class="font-bold text-xs text-slate-700 dark:text-slate-200">💾 전체 사역 데이터 통합 백업 · 복원</span>
@@ -459,6 +452,109 @@
             </div>
         </div>
     </div>
+
+    <!-- ==================== 모달 3: 노션·Craft·카톡 복사 & 회의록 저장 ==================== -->
+    <div id="exportModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden msg-animate">
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <span>📋</span> 회의록 복사 및 문서 저장
+                </h3>
+                <button onclick="closeModal('exportModal')" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+            </div>
+            <div class="p-5 space-y-2.5 text-sm">
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">현재 열린 단톡방의 내용을 노션, Craft, 카카오톡에 바로 붙여넣거나 마크다운(.md) 파일로 저장할 수 있습니다.</p>
+                <button type="button" onclick="copyLatestResultOnly()" class="w-full py-3 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm transition flex items-center justify-between">
+                    <span class="flex items-center gap-2"><span>✨</span> 최근 AI 답변 원문만 복사</span>
+                    <span class="text-[10px] opacity-80">노션·Craft용</span>
+                </button>
+                <button type="button" onclick="copyFullTranscript()" class="w-full py-3 px-4 rounded-2xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white font-bold text-xs shadow-sm transition flex items-center justify-between">
+                    <span class="flex items-center gap-2"><span>💬</span> 전체 대화 회의록 복사</span>
+                    <span class="text-[10px] opacity-80">마크다운</span>
+                </button>
+                <button type="button" onclick="downloadMarkdownFile()" class="w-full py-3 px-4 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 font-bold text-xs transition flex items-center justify-between">
+                    <span class="flex items-center gap-2"><span>📥</span> 마크다운(.md) 파일 다운로드</span>
+                    <span class="text-[10px] text-slate-500">PC·모바일 저장</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 모달 4: AI 사역 동역자(페르소나) 역할 관리 ==================== -->
+    <div id="personasModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden msg-animate flex flex-col max-h-[85dvh]">
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+                <div>
+                    <h3 class="font-bold text-base flex items-center gap-2">
+                        <span>👥</span> AI 사역 동역자(페르소나) 역할 관리
+                    </h3>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">현재 총 <span id="personasTotalCount" class="font-bold text-indigo-600 dark:text-indigo-400">10</span>명의 동역자가 등록되어 있습니다. 지침을 수정하거나 새 동역자를 추가할 수 있습니다.</p>
+                </div>
+                <button onclick="closeModal('personasModal')" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+            </div>
+            <div class="p-5 space-y-4 overflow-y-auto flex-1 text-sm">
+                <!-- 새 커스텀 동역자 추가 폼 -->
+                <div class="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200/80 dark:border-indigo-900/60 space-y-2.5">
+                    <div class="text-xs font-bold text-indigo-950 dark:text-indigo-200">➕ 새 AI 사역 동역자 추가</div>
+                    <div class="flex flex-wrap sm:flex-nowrap gap-2">
+                        <select id="newPersonaEmoji" class="w-16 px-2 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center text-base">
+                            <option value="🤝">🤝</option>
+                            <option value="🧑‍🏫">🧑‍🏫</option>
+                            <option value="🎵">🎵</option>
+                            <option value="🎥">🎥</option>
+                            <option value="📝">📝</option>
+                            <option value="💡">💡</option>
+                            <option value="🙏">🙏</option>
+                            <option value="🎨">🎨</option>
+                        </select>
+                        <input type="text" id="newPersonaName" placeholder="동역자 이름 (예: 방송실 간사)" class="flex-1 min-w-[140px] px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" id="newPersonaBadge" placeholder="역할 배지 (예: 음향·자막)" class="sm:w-36 px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <textarea id="newPersonaPrompt" rows="2" placeholder="이 동역자가 어떤 관점과 말투로 조언해야 하는지 지침을 입력하세요." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                    <div class="flex justify-end">
+                        <button type="button" onclick="addCustomPersona()" class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition">
+                            + 동역자 추가
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 기존 동역자 목록 편집 -->
+                <div id="personasEditorList" class="space-y-2.5"></div>
+            </div>
+            <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/70 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
+                <button type="button" onclick="resetPersonasDefault()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition">
+                    기본값 초기화
+                </button>
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeModal('personasModal')" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700">닫기</button>
+                    <button type="button" onclick="savePersonas()" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">지침 저장</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 모달 4-1: 현재 단톡방 참여 멤버 관리 (초대·제외) ==================== -->
+    <div id="roomMembersModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden msg-animate flex flex-col max-h-[82dvh]">
+            <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+                <div>
+                    <h3 class="font-bold text-base flex items-center gap-2">
+                        <span>👥</span> 단톡방 참여 멤버 관리
+                    </h3>
+                    <p id="roomMembersModalSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">현재 방에 참여시킬 AI 동역자를 선택하세요.</p>
+                </div>
+                <button onclick="closeModal('roomMembersModal')" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+            </div>
+            <div id="roomMembersCheckList" class="p-5 space-y-2 overflow-y-auto flex-1 text-sm">
+                <!-- JS로 동적 렌더링 -->
+            </div>
+            <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/70 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2 shrink-0">
+                <button type="button" onclick="closeModal('roomMembersModal')" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700">취소</button>
+                <button type="button" onclick="saveCurrentRoomMembers()" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">멤버 적용</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== 모달 5: 심방 자료·기록 누적함 ==================== -->
     <div id="pastoralModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden msg-animate flex flex-col max-h-[85dvh]">
@@ -571,7 +667,6 @@
                 <button onclick="closeModal('weeklyReportModal')" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
             </div>
 
-            <!-- 상단 DB 카테고리 탭 (4열 2줄 고정 그리드로 상하·좌우 흔들림 없음) -->
             <div class="px-5 py-3 border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/40 grid grid-cols-2 sm:grid-cols-4 gap-1.5 shrink-0">
                 <button type="button" onclick="switchWeeklyTab('attendance')" id="wtab_attendance" class="px-2.5 py-2 rounded-xl text-xs font-bold transition text-center">1. 출결 기록</button>
                 <button type="button" onclick="switchWeeklyTab('ministry')" id="wtab_ministry" class="px-2.5 py-2 rounded-xl text-xs font-bold transition text-center">2. 사역·설교</button>
@@ -583,12 +678,8 @@
                 <button type="button" onclick="switchWeeklyTab('archive')" id="wtab_archive" class="px-2.5 py-2 rounded-xl text-xs font-bold transition text-center">📚 누적 아카이브</button>
             </div>
 
-            <!-- 탭별 입력 및 목록 본문 (고정 높이 내부 스크롤로 버튼 위치 고정) -->
-            <div id="weeklyTabBody" class="p-5 overflow-y-auto flex-1 space-y-4 text-sm">
-                <!-- JS 렌더링 -->
-            </div>
+            <div id="weeklyTabBody" class="p-5 overflow-y-auto flex-1 space-y-4 text-sm"></div>
 
-            <!-- 하단 실행 버튼 바 -->
             <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/70 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-1.5">
                     <button type="button" onclick="markCurrentReportCompleted()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition" title="데이터는 삭제하지 않고 이번 보고서 체크만 모두 해제합니다">
@@ -921,10 +1012,14 @@
                 const allPersonas = loadInitialPersonas();
                 return saved.map(r => {
                     const def = DEFAULT_ROOMS.find(d => d.id === r.id);
-                    if (def) {
-                        return { ...def, ...r, members: def.members };
-                    }
                     const validMembers = (r.members || []).filter(pid => Boolean(allPersonas[pid]));
+                    if (def) {
+                        return {
+                            ...def,
+                            ...r,
+                            members: validMembers.length > 0 ? validMembers : def.members
+                        };
+                    }
                     return {
                         ...r,
                         members: validMembers.length > 0 ? validMembers : ['pm']
@@ -1010,9 +1105,7 @@
 
         function renderMarkdownSafe(text) {
             if (!text) return '';
-            // 1) 15~25명, 3~4명 등 두 개의 물결표(~)가 GFM 취소선(strikethrough)으로 오인되는 현상 방지
             let sanitized = String(text).replace(/(\d+)\s*~\s*(\d+)/g, '$1&#126;$2');
-            // 2) 한글/따옴표 인접 시 **'텍스트'** 또는 **"텍스트"** 볼드 파싱이 깨져 **가 그대로 노출되는 현상 보정
             sanitized = sanitized.replace(/\*\*([^*]+?)\*\*/g, '<strong>$1</strong>');
 
             if (typeof marked !== 'undefined') {
@@ -1260,10 +1353,12 @@
 
             const pillsEl = document.getElementById('currentRoomMembersPills');
             if (pillsEl) {
-                pillsEl.innerHTML = room.members.map(pid => {
+                const memberBtns = room.members.map(pid => {
                     const p = resolvePersona(pid);
                     return `<button type="button" onclick="mentionPersonaInInput('${pid}')" title="터치하면 @${escapeHtml(p.name)} 호출이 입력됩니다" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${p.badgeClass} hover:opacity-80 active:scale-95 transition shrink-0 cursor-pointer">${escapeHtml(p.emoji)} ${escapeHtml(p.name)}</button>`;
                 }).join('');
+                const manageBtn = `<button type="button" onclick="openRoomMembersModal()" title="이 방에 AI 동역자 초대 또는 제외" class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200/90 hover:bg-indigo-600 hover:text-white dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-indigo-600 text-slate-700 transition shrink-0 cursor-pointer">➕ 멤버 관리</button>`;
+                pillsEl.innerHTML = memberBtns + manageBtn;
             }
 
             const sermonBar = document.getElementById('sermonSkillBar');
@@ -1290,7 +1385,6 @@
             const chatContainer = document.getElementById('chatContainer');
             chatContainer.innerHTML = '';
 
-            // 방 상단 안내 시스템 카드
             const intro = document.createElement('div');
             intro.className = 'text-center my-2';
             intro.innerHTML = `<span class="inline-block px-3.5 py-1.5 rounded-full bg-slate-900/10 dark:bg-white/10 text-[11px] font-medium text-slate-700 dark:text-slate-300">${escapeHtml(room.desc)}</span>`;
@@ -1301,7 +1395,6 @@
                 appendMessageElement(room.id, msg, idx, false);
             });
 
-            // 현재 백그라운드에서 스트리밍 중인 버블이 있으면 재연결
             if (state.liveStreamsByRoom[room.id]) {
                 chatContainer.appendChild(state.liveStreamsByRoom[room.id].wrapper);
             }
@@ -1333,6 +1426,7 @@
                 `;
             } else {
                 const persona = resolvePersona(msg.personaId);
+                const renderedBody = renderMarkdownSafe(msg.text);
                 wrapper.className += ' flex items-start gap-2 sm:gap-2.5';
                 wrapper.innerHTML = `
                     <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-2xl ${persona.bgClass} flex items-center justify-center text-base sm:text-lg shrink-0 shadow-xs mt-0.5">
@@ -1342,6 +1436,13 @@
                         <div class="flex items-center gap-1.5 mb-1">
                             <span class="text-xs font-bold text-slate-800 dark:text-slate-100">${escapeHtml(persona.name)}</span>
                             <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md ${persona.badgeClass}">${escapeHtml(persona.badge)}</span>
+                        </div>
+                        <div class="flex items-end gap-1.5">
+                            <div class="px-4 py-3 rounded-2xl rounded-tl-sm bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-sm shadow-xs border border-slate-200/60 dark:border-slate-700/70 markdown-body leading-relaxed">
+                                ${renderedBody}
+                            </div>
+                            <span class="text-[10px] text-slate-600/80 dark:text-slate-400 shrink-0 mb-1">${escapeHtml(msg.time || '')}</span>
+                        </div>
                         <div class="flex flex-wrap items-center gap-1 mt-1.5 relative">
                             <button type="button" onclick="copyBubbleMarkdown('${roomId}', ${msgIndex})" class="px-2.5 py-1.5 sm:py-1 rounded-lg bg-white/85 dark:bg-slate-800/85 hover:bg-indigo-600 hover:text-white text-[10px] font-bold text-slate-700 dark:text-slate-200 border border-slate-200/70 dark:border-slate-700 transition">
                                 📋 노션·Craft 복사
@@ -1493,25 +1594,18 @@
 
         function formatForKakao(mdText) {
             return String(mdText || '')
-                // 구분선(---, ***, ___) 제거
                 .replace(/^\s*[-*_]{3,}\s*$/gm, '')
-                // 불필요한 핀 이모지나 장식용 특수기호 정리
                 .replace(/^#{1,6}\s*(?:📌\s*)?/gm, '■ ')
                 .replace(/📌\s*/g, '')
-                // 볼드·기울임·인라인 코드 마크다운 제거
                 .replace(/\*\*(.*?)\*\*/g, '$1')
                 .replace(/__(.*?)__/g, '$1')
                 .replace(/(^|\s)\*([^*\n]+)\*(?=\s|[.,!?]|$)/g, '$1$2')
                 .replace(/`([^`]+)`/g, '$1')
-                // 인용구(>) 정리
                 .replace(/^\s*>\s?/gm, '  ')
-                // 리스트 불릿 통일
                 .replace(/^\s*[-*]\s+/gm, '• ')
-                // 마크다운 표 구분선(| :--- |) 제거 및 셀 구분 정돈
                 .replace(/^\|[\s:|-]+\|\s*$/gm, '')
                 .replace(/^\|\s*(.*?)\s*\|\s*$/gm, (_, row) => row.split('|').map(c => c.trim()).join(' / '))
                 .replace(/<callout>(.*?)<\/callout>/g, '▶ $1')
-                // 3줄 이상 연속 빈 줄을 2줄(한 단락 띄움)로 압축
                 .replace(/\n{3,}/g, '\n\n')
                 .trim();
         }
@@ -1966,7 +2060,6 @@
 
             const normalizedTopic = userTopic.replace(/[·\s]/g, '').toLowerCase();
 
-            // 1. @호출 또는 자연스러운 호칭/유사 표현으로 부르면 해당 동역자만 단독 응답
             const directAliases = {
                 coach: ['설교코치', '신학코치', '코치님', '코치', '신학자', '설교자'],
                 pm: ['사역총괄', '총괄pm', 'pm님', 'pm', '행정담당', '기획총괄'],
@@ -1993,7 +2086,6 @@
                 return directlyCalled;
             }
 
-            // 2. 특정 인물을 지목하지 않은 일반 질문일 때는 방에 참여한 동역자 전원이 차례로 응답
             return room.members;
         }
 
@@ -2083,7 +2175,6 @@
                         }
                     }
 
-                    // 스트림 종료 후 남은 잔여 버퍼 마지막 줄까지 모두 플러시
                     if (buffer.trim().startsWith('data:')) {
                         const tailStr = buffer.trim().slice(5).trim();
                         if (tailStr && tailStr !== '[DONE]') {
@@ -2246,7 +2337,7 @@
             }
         }
 
-        // ==================== 8. 모달 제어 및 설정/방/페르소나 관리 ====================
+        // ==================== 8. 모달 제어 및 설정/방/페르소나/멤버 관리 ====================
         function closeModal(modalId) {
             const el = document.getElementById(modalId);
             if (el) el.classList.add('hidden');
@@ -2355,6 +2446,46 @@
             showToast(`🎉 '${title}' 단톡방이 개설되었습니다.`);
         }
 
+        function openRoomMembersModal() {
+            const room = getActiveRoom();
+            if (!room) return;
+            const subtitle = document.getElementById('roomMembersModalSubtitle');
+            if (subtitle) subtitle.textContent = `[${room.title}]에 참여시킬 AI 동역자를 선택하세요.`;
+
+            const listEl = document.getElementById('roomMembersCheckList');
+            listEl.innerHTML = Object.values(state.personas).map(p => {
+                const isJoined = (room.members || []).includes(p.id);
+                return `
+                    <label class="flex items-center justify-between gap-2 p-2.5 rounded-2xl border cursor-pointer text-xs transition ${isJoined ? 'bg-indigo-50/80 dark:bg-indigo-950/40 border-indigo-300 dark:border-indigo-800' : 'bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700'}">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <input type="checkbox" name="activeRoomMember" value="${p.id}" ${isJoined ? 'checked' : ''} class="rounded text-indigo-600 focus:ring-indigo-500">
+                            <span class="text-base shrink-0">${escapeHtml(p.emoji)}</span>
+                            <span class="font-bold text-slate-900 dark:text-white truncate">${escapeHtml(p.name)}</span>
+                        </div>
+                        <span class="px-1.5 py-0.5 rounded ${p.badgeClass} text-[10px] font-bold shrink-0">${escapeHtml(p.badge)}</span>
+                    </label>
+                `;
+            }).join('');
+
+            document.getElementById('roomMembersModal').classList.remove('hidden');
+        }
+
+        function saveCurrentRoomMembers() {
+            const room = getActiveRoom();
+            if (!room) return;
+            const checked = Array.from(document.querySelectorAll('input[name="activeRoomMember"]:checked')).map(el => el.value);
+            if (checked.length === 0) {
+                showToast('최소 1명 이상의 AI 동역자를 남겨 두어야 합니다.');
+                return;
+            }
+            room.members = checked;
+            saveAllState();
+            closeModal('roomMembersModal');
+            renderRoomList();
+            renderActiveRoom();
+            showToast(`✅ '${room.title}' 참여 멤버(${checked.length}명)가 저장되었습니다.`);
+        }
+
         function openPersonasModal() {
             const list = document.getElementById('personasEditorList');
             const arr = Object.values(state.personas);
@@ -2363,11 +2494,24 @@
                 <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-2">
                     <div class="flex items-center justify-between">
                         <span class="font-bold text-xs">${escapeHtml(p.emoji)} ${escapeHtml(p.name)} <span class="px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[10px]">${escapeHtml(p.badge)}</span></span>
+                        ${p.id.startsWith('custom_') ? `<button type="button" onclick="deleteCustomPersona('${p.id}')" class="text-[11px] font-semibold text-rose-500 hover:underline">삭제</button>` : ''}
                     </div>
                     <textarea data-persona-prompt="${p.id}" rows="2" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs leading-relaxed">${escapeHtml(p.prompt)}</textarea>
                 </div>
             `).join('');
             document.getElementById('personasModal').classList.remove('hidden');
+        }
+
+        function deleteCustomPersona(pid) {
+            if (!pid.startsWith('custom_')) return;
+            delete state.personas[pid];
+            state.rooms.forEach(r => {
+                r.members = (r.members || []).filter(m => m !== pid);
+            });
+            saveAllState();
+            openPersonasModal();
+            renderActiveRoom();
+            showToast('추가한 동역자가 삭제되었습니다.');
         }
 
         function addCustomPersona() {
@@ -2395,7 +2539,7 @@
             document.getElementById('newPersonaBadge').value = '';
             document.getElementById('newPersonaPrompt').value = '';
             openPersonasModal();
-            showToast(`✨ '${name}' 동역자가 추가되었습니다.`);
+            showToast(`✨ '${name}' 동역자가 추가되었습니다. 방 상단 [➕ 멤버 관리]로 바로 초대해 보세요!`);
         }
 
         function savePersonas() {
@@ -2538,7 +2682,7 @@
             e.target.value = '';
         }
 
-        // ==================== 10. 내 PC 참고 PDF 자료실 (무과금 텍스트 추출) ====================
+        // ==================== 10. 내 PC 참고 PDF 자료실 ====================
         function openNotebookModal() {
             renderNotebookSourcesList();
             document.getElementById('notebookModal').classList.remove('hidden');
@@ -3198,7 +3342,6 @@
                 ? `**이번주 출결 (재적 ${latestAtt.total}명 / 출석 ${latestAtt.present}명)**`
                 : `<callout>**이번주 출결 기록 없음**</callout>`;
 
-            // 1. 이번주 사역내용 (체크된 항목만)
             const minList = (state.weeklyDb.ministry || []).filter(m => m.included !== false);
             let sec1 = `## 📖 1. 이번주 사역내용\n`;
             if (minList.length === 0) {
@@ -3225,7 +3368,6 @@
                 }
             }
 
-            // 2. 이번주 심방내용 (체크된 항목만)
             const recentPastoral = (state.pastoralRecords || []).filter(r => r.included !== false);
             let sec2 = `## 🤝 2. 이번주 심방내용\n`;
             if (recentPastoral.length === 0) {
@@ -3242,7 +3384,6 @@
                 sec2 += `\n**목양 참고사항**\n- 이번 주 심방 대상(${summaryPoints})의 기록된 상황과 기도제목을 바탕으로 지속적인 안부 확인 및 가정과의 연계를 이어가겠습니다.\n`;
             }
 
-            // 3. 다음주 사역내용 (체크된 항목만)
             const nwList = (state.weeklyDb.nextWeek || [])
                 .filter(n => n.included !== false)
                 .sort((a, b) => a.date.localeCompare(b.date));
@@ -3256,7 +3397,6 @@
                 });
             }
 
-            // 4. 이번달 행사/생일 (이번 달 날짜 기준 + 보고서 포함 체크 항목)
             const moList = (state.weeklyDb.monthly || [])
                 .filter(m => m.included !== false && m.date.startsWith(kst.yearMonth))
                 .sort((a, b) => a.date.localeCompare(b.date));
@@ -3281,7 +3421,6 @@
                 });
             }
 
-            // 5. 중보기도가 필요합니다 (체크된 항목만)
             const prayList = (state.weeklyDb.prayer || []).filter(p => p.included !== false);
             let sec5 = `## 🙏 5. 중보기도가 필요합니다\n`;
             if (prayList.length === 0) {
@@ -3292,7 +3431,6 @@
                 });
             }
 
-            // 6. 보고자 추가 보고사항 (체크된 항목이 있을 때만 표시)
             const extraList = (state.weeklyDb.extraNotes || []).filter(e => e.included !== false);
             let sec6 = '';
             if (extraList.length > 0) {
@@ -3369,8 +3507,8 @@
                     });
                 }
             } finally {
-                delete state.abortControllersByRoom[roomId];
-                setRoomGeneratingUI(roomId, false);
+                delete state.abortControllersByRoom[room.id];
+                setRoomGeneratingUI(room.id, false);
             }
         }
 
@@ -3378,7 +3516,7 @@
         function exportFullWorkspaceBackup() {
             const kst = getKstDateParts();
             const backupPayload = {
-                version: 'v4.5 Pro',
+                version: 'v4.6 Pro',
                 exportedAt: kst.todayStr,
                 ministryContext: state.ministryContext,
                 personas: state.personas,
@@ -3455,19 +3593,5 @@
             renderActiveRoom();
         });
     </script>
-    <script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
-  }
-</script>
-    <script>
-  document.addEventListener('pointerdown', function () {
-    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-      document.documentElement.requestFullscreen().catch(function () {});
-    }
-  }, { once: true });
-</script>
 </body>
 </html>

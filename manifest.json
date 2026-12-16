@@ -4,7 +4,7 @@
   "description": "기독교대한감리회 강릉반석교회 청소년부 사역 협업 단톡방 및 주간보고서 앱",
   "start_url": "./index.html",
   "scope": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "background_color": "#f8fafc",
   "theme_color": "#4f46e5",
   "orientation": "any",

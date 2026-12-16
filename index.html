@@ -160,7 +160,7 @@
                 <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800/80 space-y-1">
                     <div class="flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-500 font-medium tracking-tight">
                         <span>Youth Ministry AI Studio</span>
-                        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono font-bold">v5.0 Pro</span>
+                        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono font-bold">v5.1 Pro</span>
                     </div>
                     <div class="flex items-center justify-between text-[10px] text-slate-400/90 dark:text-slate-500">
                         <span class="italic font-serif tracking-wide">Crafted by</span>
@@ -2099,11 +2099,45 @@
             return `\n\n[누적된 심방 기록 참고]\n${list}`;
         }
 
+        let cachedAvailableGeminiModels = null;
+
+        async function getGeminiModelCandidates(apiKey) {
+            const preferred = [
+                'gemini-4-hydrogen',
+                'gemini-3.8-flash',
+                'gemini-2.5-pro',
+                'gemini-2.5-flash',
+                'gemini-2.0-flash',
+                'gemini-1.5-pro',
+                'gemini-1.5-flash'
+            ];
+            if (!cachedAvailableGeminiModels) {
+                try {
+                    const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+                    if (listRes.ok) {
+                        const listData = await listRes.json();
+                        const valid = (listData.models || [])
+                            .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+                            .map(m => String(m.name || '').replace(/^models\//, ''))
+                            .filter(Boolean);
+                        if (valid.length > 0) {
+                            const ordered = [
+                                ...preferred.filter(p => valid.includes(p)),
+                                ...valid.filter(v => !preferred.includes(v) && v.includes('gemini'))
+                            ];
+                            cachedAvailableGeminiModels = ordered.length > 0 ? ordered : valid;
+                        }
+                    }
+                } catch (e) {}
+            }
+            return cachedAvailableGeminiModels || preferred;
+        }
+
         async function callGeminiApiStream(systemInstruction, userPrompt, signal, onChunk) {
             const apiKey = (state.apiKey || '').trim();
             if (!apiKey) throw new Error('NO_API_KEY');
 
-            const models = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-2.5-pro', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+            const models = await getGeminiModelCandidates(apiKey);
             let lastError = null;
 
             for (const model of models) {
@@ -3499,7 +3533,7 @@
         function exportFullWorkspaceBackup() {
             const kst = getKstDateParts();
             const backupPayload = {
-                version: 'v5.0 Pro',
+                version: 'v5.1 Pro',
                 exportedAt: kst.todayStr,
                 ministryContext: state.ministryContext,
                 personas: state.personas,

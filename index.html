@@ -160,7 +160,7 @@
                 <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800/80 space-y-1">
                     <div class="flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-500 font-medium tracking-tight">
                         <span>Youth Ministry AI Studio</span>
-                        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono font-bold">v4.8 Pro</span>
+                        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono font-bold">v4.9 Pro</span>
                     </div>
                     <div class="flex items-center justify-between text-[10px] text-slate-400/90 dark:text-slate-500">
                         <span class="italic font-serif tracking-wide">Crafted by</span>
@@ -1682,45 +1682,6 @@
   <script>
     window.onload = function() { setTimeout(function() { window.print(); }, 300); };
   <\/script>
-    <script>
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') {
-                const modalIds = [
-                    'roomMembersModal',
-                    'personasModal',
-                    'weeklyReportModal',
-                    'pastoralModal',
-                    'notebookModal',
-                    'exportModal',
-                    'createRoomModal',
-                    'settingsModal'
-                ];
-                let closedAny = false;
-                for (const id of modalIds) {
-                    const el = document.getElementById(id);
-                    if (el && !el.classList.contains('hidden')) {
-                        closeModal(id);
-                        closedAny = true;
-                    }
-                }
-                const sidebar = document.getElementById('sidebar');
-                if (sidebar && !sidebar.classList.contains('-translate-x-full') && window.innerWidth < 768) {
-                    toggleMobileSidebar(false);
-                    closedAny = true;
-                }
-                if (closedAny) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                }
-            }
-        });
-
-        document.addEventListener('pointerdown', function () {
-            if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-                document.documentElement.requestFullscreen().catch(function () {});
-            }
-        }, { once: true });
-    </script>
 </body>
 </html>`);
             printWin.document.close();
@@ -3538,7 +3499,7 @@
         function exportFullWorkspaceBackup() {
             const kst = getKstDateParts();
             const backupPayload = {
-                version: 'v4.8 Pro',
+                version: 'v4.9 Pro',
                 exportedAt: kst.todayStr,
                 ministryContext: state.ministryContext,
                 personas: state.personas,
@@ -3625,6 +3586,45 @@
             renderRoomList();
             renderActiveRoom();
         });
+    </script>
+    <script>
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                const modalIds = [
+                    'roomMembersModal',
+                    'personasModal',
+                    'weeklyReportModal',
+                    'pastoralModal',
+                    'notebookModal',
+                    'exportModal',
+                    'createRoomModal',
+                    'settingsModal'
+                ];
+                let closedAny = false;
+                for (const id of modalIds) {
+                    const el = document.getElementById(id);
+                    if (el && !el.classList.contains('hidden')) {
+                        closeModal(id);
+                        closedAny = true;
+                    }
+                }
+                const sidebar = document.getElementById('sidebar');
+                if (sidebar && !sidebar.classList.contains('-translate-x-full') && window.innerWidth < 768) {
+                    toggleMobileSidebar(false);
+                    closedAny = true;
+                }
+                if (closedAny) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+            }
+        });
+
+        document.addEventListener('pointerdown', function () {
+            if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen().catch(function () {});
+            }
+        }, { once: true });
     </script>
 </body>
 </html>

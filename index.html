@@ -160,7 +160,7 @@
                 <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800/80 space-y-1">
                     <div class="flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-500 font-medium tracking-tight">
                         <span>Youth Ministry AI Studio</span>
-                        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono font-bold">v4.6 Pro</span>
+                        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono font-bold">v4.8 Pro</span>
                     </div>
                     <div class="flex items-center justify-between text-[10px] text-slate-400/90 dark:text-slate-500">
                         <span class="italic font-serif tracking-wide">Crafted by</span>
@@ -1530,33 +1530,17 @@
             }
 
             let targetText = '';
-            let displayedLen = 0;
-            let rafId = null;
-            let lastFrameTime = 0;
             let isFinished = false;
-
-            function renderLoop(now) {
-                if (isFinished) return;
-                if (now - lastFrameTime >= 28 && displayedLen < targetText.length) {
-                    lastFrameTime = now;
-                    const remaining = targetText.length - displayedLen;
-                    const step = Math.max(4, Math.ceil(remaining / 5));
-                    displayedLen = Math.min(targetText.length, displayedLen + step);
-                    const slice = targetText.slice(0, displayedLen);
-                    contentEl.innerHTML = renderMarkdownSafe(slice) + '<span class="stream-cursor"></span>';
-                    if (roomId === state.activeRoomId) scrollChatToBottom(false);
-                }
-                rafId = requestAnimationFrame(renderLoop);
-            }
-            rafId = requestAnimationFrame(renderLoop);
 
             return {
                 update(fullText) {
+                    if (isFinished) return;
                     targetText = fullText || '';
+                    contentEl.innerHTML = renderMarkdownSafe(targetText) + '<span class="stream-cursor"></span>';
+                    if (roomId === state.activeRoomId) scrollChatToBottom(false);
                 },
                 finalize(finalText) {
                     isFinished = true;
-                    if (rafId) cancelAnimationFrame(rafId);
                     delete state.liveStreamsByRoom[roomId];
                     if (wrapper.parentNode) wrapper.remove();
                     const idx = (state.messagesByRoom[roomId] || []).length;
@@ -1571,7 +1555,6 @@
                 },
                 cleanup() {
                     isFinished = true;
-                    if (rafId) cancelAnimationFrame(rafId);
                     delete state.liveStreamsByRoom[roomId];
                     if (wrapper.parentNode) wrapper.remove();
                 }
@@ -1699,6 +1682,45 @@
   <script>
     window.onload = function() { setTimeout(function() { window.print(); }, 300); };
   <\/script>
+    <script>
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                const modalIds = [
+                    'roomMembersModal',
+                    'personasModal',
+                    'weeklyReportModal',
+                    'pastoralModal',
+                    'notebookModal',
+                    'exportModal',
+                    'createRoomModal',
+                    'settingsModal'
+                ];
+                let closedAny = false;
+                for (const id of modalIds) {
+                    const el = document.getElementById(id);
+                    if (el && !el.classList.contains('hidden')) {
+                        closeModal(id);
+                        closedAny = true;
+                    }
+                }
+                const sidebar = document.getElementById('sidebar');
+                if (sidebar && !sidebar.classList.contains('-translate-x-full') && window.innerWidth < 768) {
+                    toggleMobileSidebar(false);
+                    closedAny = true;
+                }
+                if (closedAny) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                }
+            }
+        });
+
+        document.addEventListener('pointerdown', function () {
+            if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen().catch(function () {});
+            }
+        }, { once: true });
+    </script>
 </body>
 </html>`);
             printWin.document.close();
@@ -2120,7 +2142,7 @@
             const apiKey = (state.apiKey || '').trim();
             if (!apiKey) throw new Error('NO_API_KEY');
 
-            const models = ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash', 'gemini-3.8-flash', 'gemini-4-hydrogen'];
+            const models = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-2.5-pro', 'gemini-2.5-flash', 'gemini-2.0-flash'];
             let lastError = null;
 
             for (const model of models) {
@@ -3516,7 +3538,7 @@
         function exportFullWorkspaceBackup() {
             const kst = getKstDateParts();
             const backupPayload = {
-                version: 'v4.6 Pro',
+                version: 'v4.8 Pro',
                 exportedAt: kst.todayStr,
                 ministryContext: state.ministryContext,
                 personas: state.personas,
@@ -3581,9 +3603,20 @@
         window.addEventListener('DOMContentLoaded', () => {
             const chatContainer = document.getElementById('chatContainer');
             if (chatContainer) {
+                chatContainer.addEventListener('wheel', (e) => {
+                    if (e.deltaY < 0) {
+                        userScrolledUpByRoom[state.activeRoomId] = true;
+                    }
+                }, { passive: true });
+                chatContainer.addEventListener('touchmove', () => {
+                    const distFromBottom = chatContainer.scrollHeight - chatContainer.scrollTop - chatContainer.clientHeight;
+                    if (distFromBottom > 24) {
+                        userScrolledUpByRoom[state.activeRoomId] = true;
+                    }
+                }, { passive: true });
                 chatContainer.addEventListener('scroll', () => {
                     const distFromBottom = chatContainer.scrollHeight - chatContainer.scrollTop - chatContainer.clientHeight;
-                    userScrolledUpByRoom[state.activeRoomId] = distFromBottom > 60;
+                    userScrolledUpByRoom[state.activeRoomId] = distFromBottom > 30;
                 });
             }
             applyTheme();

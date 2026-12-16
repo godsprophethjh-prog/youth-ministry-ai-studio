@@ -160,7 +160,7 @@
                 <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800/80 space-y-1">
                     <div class="flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-500 font-medium tracking-tight">
                         <span>Youth Ministry AI Studio</span>
-                        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono font-bold">v4.9 Pro</span>
+                        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono font-bold">v5.0 Pro</span>
                     </div>
                     <div class="flex items-center justify-between text-[10px] text-slate-400/90 dark:text-slate-500">
                         <span class="italic font-serif tracking-wide">Crafted by</span>
@@ -2045,15 +2045,15 @@
 
             const directAliases = {
                 coach: ['설교코치', '신학코치', '코치님', '코치', '신학자', '설교자'],
-                pm: ['사역총괄', '총괄pm', 'pm님', 'pm', '행정담당', '기획총괄'],
-                counselor: ['청소년상담가', '상담가님', '상담가', '상담선생님', '심리상담', '상담사'],
-                parent: ['학부모대표', '학부모님', '학부모', '어머님', '엄마입장', '부모님입장', '집사님'],
-                student_m2: ['중2학생대표', '중2학생', '학생대표', '중2입장', '애들입장', '학생입장', '청소년입장'],
-                rec: ['레크리에이션기획자', '레크기획자', '레크리에이션', '레크담당', '게임기획', '오프닝기획'],
-                teacher: ['현장교사팀장', '교사팀장', '팀장님', '부장선생님', '부장집사님', '교사입장', '선생님입장'],
-                senior_pastor: ['담임목사님', '담임목사', '목사님', '담목님'],
+                pm: ['사역총괄', '총괄pm', 'pm님', 'pm', '행정담당', '기획총괄', '총괄'],
+                counselor: ['청소년상담가', '상담가님', '상담가', '상담선생님', '심리상담', '상담사', '상담'],
+                parent: ['학부모대표', '학부모님', '학부모', '어머님', '엄마', '부모님', '집사님'],
+                student_m2: ['중2학생대표', '중2학생', '학생대표', '중2', '학생은', '학생이', '청소년대표'],
+                rec: ['레크리에이션기획자', '레크기획자', '레크리에이션', '레크담당', '레크', '게임기획', '오프닝기획'],
+                teacher: ['현장교사팀장', '교사팀장', '교사는', '교사가', '교사도', '교사', '팀장님', '부장선생님', '부장집사님', '선생님은', '선생님'],
+                senior_pastor: ['담임목사님', '담임목사', '목사님', '목사', '담목님'],
                 worship: ['찬양예배디렉터', '찬양디렉터', '예배디렉터', '찬양팀인도자', '찬양팀', '콘티담당', '디렉터'],
-                media: ['미디어홍보간사', '미디어간사', '홍보간사', '간사님', '미디어담당', '홍보담당', '디자인담당']
+                media: ['미디어홍보간사', '미디어간사', '홍보간사', '간사님', '미디어담당', '홍보담당', '디자인담당', '미디어']
             };
 
             const directlyCalled = room.members.filter(pid => {
@@ -3499,7 +3499,7 @@
         function exportFullWorkspaceBackup() {
             const kst = getKstDateParts();
             const backupPayload = {
-                version: 'v4.9 Pro',
+                version: 'v5.0 Pro',
                 exportedAt: kst.todayStr,
                 ministryContext: state.ministryContext,
                 personas: state.personas,

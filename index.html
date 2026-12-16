@@ -160,7 +160,7 @@
                 <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800/80 space-y-1">
                     <div class="flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-500 font-medium tracking-tight">
                         <span>Youth Ministry AI Studio</span>
-                        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono font-bold">v5.1 Pro</span>
+                        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono font-bold">v5.2 Pro</span>
                     </div>
                     <div class="flex items-center justify-between text-[10px] text-slate-400/90 dark:text-slate-500">
                         <span class="italic font-serif tracking-wide">Crafted by</span>
@@ -2103,13 +2103,13 @@
 
         async function getGeminiModelCandidates(apiKey) {
             const preferred = [
-                'gemini-4-hydrogen',
                 'gemini-3.8-flash',
-                'gemini-2.5-pro',
-                'gemini-2.5-flash',
-                'gemini-2.0-flash',
-                'gemini-1.5-pro',
-                'gemini-1.5-flash'
+                'gemini-3.5-flash-lite',
+                'gemini-4-hydrogen',
+                'gemini-4-neon',
+                'gemini-4-carbon',
+                'gemini-3.1-pro-preview',
+                'gemini-3-flash-preview'
             ];
             if (!cachedAvailableGeminiModels) {
                 try {
@@ -3533,7 +3533,7 @@
         function exportFullWorkspaceBackup() {
             const kst = getKstDateParts();
             const backupPayload = {
-                version: 'v5.1 Pro',
+                version: 'v5.2 Pro',
                 exportedAt: kst.todayStr,
                 ministryContext: state.ministryContext,
                 personas: state.personas,

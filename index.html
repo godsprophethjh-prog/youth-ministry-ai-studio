@@ -160,7 +160,7 @@
                 <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800/80 space-y-1">
                     <div class="flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-500 font-medium tracking-tight">
                         <span>Youth Ministry AI Studio</span>
-                        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono font-bold">v5.2 Pro</span>
+                        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono font-bold">v5.5 Pro</span>
                     </div>
                     <div class="flex items-center justify-between text-[10px] text-slate-400/90 dark:text-slate-500">
                         <span class="italic font-serif tracking-wide">Crafted by</span>
@@ -389,7 +389,7 @@
                     ></textarea>
                 </div>
 
-                <div class="pt-3 border-t border-slate-200/80 dark:border-slate-800 space-y-2">
+                <div class="pt-3 border-t border-slate-200/80 dark:border-slate-800 space-y-2.5">
                     <div class="flex items-center justify-between">
                         <span class="font-bold text-xs text-slate-700 dark:text-slate-200">💾 전체 사역 데이터 통합 백업 · 복원</span>
                         <span class="text-[10px] text-slate-400">대화·심방함·주간DB·PDF자료 통합</span>
@@ -402,6 +402,25 @@
                             <span>⬆️</span> 백업 파일 복원
                             <input type="file" accept=".json" onchange="importFullWorkspaceBackup(event)" class="hidden">
                         </label>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/60 space-y-2">
+                        <div class="flex items-center justify-between text-xs font-bold text-amber-950 dark:text-amber-200">
+                            <span>⏰ 주기적 백업 알림 · 자동 저장</span>
+                            <span id="backupScheduleBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-200/80 dark:bg-amber-900/70 text-amber-900 dark:text-amber-100">꺼짐</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <select id="backupIntervalSelect" class="flex-1 px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">
+                                <option value="off">주기 백업 안 함 (수동만)</option>
+                                <option value="weekly">일주일마다 (7일 주기)</option>
+                                <option value="monthly">한달마다 (30일 주기)</option>
+                            </select>
+                            <button type="button" onclick="exportFullWorkspaceBackup()" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-extrabold shrink-0 transition">
+                                지금 백업
+                            </button>
+                        </div>
+                        <p id="backupScheduleStatusText" class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                            마지막 백업 기록이 없습니다.
+                        </p>
                     </div>
                 </div>
             </div>
@@ -1056,6 +1075,9 @@
             activeRoomId: localStorage.getItem('ym_active_room_v7') || 'room_sermon',
             darkMode: localStorage.getItem('ym_dark_mode') === 'true',
             notifEnabled: localStorage.getItem('ym_notif_enabled') !== 'false',
+            backupInterval: localStorage.getItem('ym_backup_interval_v1') || 'off',
+            lastBackupAt: localStorage.getItem('ym_last_backup_at_v1') || '',
+            soloLockByRoom: {},
             unreadCounts: {},
             generatingByRoom: {},
             abortControllersByRoom: {},
@@ -1079,6 +1101,10 @@
                 localStorage.setItem('ym_active_room_v7', state.activeRoomId);
                 localStorage.setItem('ym_dark_mode', String(state.darkMode));
                 localStorage.setItem('ym_notif_enabled', String(state.notifEnabled));
+                localStorage.setItem('ym_backup_interval_v1', state.backupInterval || 'off');
+                if (state.lastBackupAt) {
+                    localStorage.setItem('ym_last_backup_at_v1', state.lastBackupAt);
+                }
             } catch (e) {
                 console.warn('LocalStorage save warning:', e);
             }
@@ -1972,6 +1998,7 @@
         function clearCurrentRoomChat() {
             const room = getActiveRoom();
             state.messagesByRoom[room.id] = [];
+            if (state.soloLockByRoom) delete state.soloLockByRoom[room.id];
             saveAllState();
             renderRoomList();
             renderActiveRoom();
@@ -2026,17 +2053,35 @@
                 time: getCurrentTimeStr()
             });
 
+            if (!state.soloLockByRoom) state.soloLockByRoom = {};
+            const allRoomPhrases = /(다\s*같이|모두\s*함께|전체\s*의견|동역자들|같이\s*의견|다들|모두\s*답해)/i;
+            if (allRoomPhrases.test(text)) {
+                delete state.soloLockByRoom[room.id];
+            }
+
             let forcedSolo = null;
             if (text.startsWith('[1:1 즉시 작성]') && room.quickTemplates) {
                 const matchedTpl = room.quickTemplates.find(t => text.startsWith(t.prompt.slice(0, 20)));
                 if (matchedTpl) forcedSolo = matchedTpl.soloPersonaId;
             }
 
+            if (!forcedSolo && room.members.length > 1) {
+                const explicitlyCalled = selectRelevantMembers(room, text, null, true);
+                if (explicitlyCalled.length === 1) {
+                    state.soloLockByRoom[room.id] = explicitlyCalled[0];
+                    forcedSolo = explicitlyCalled[0];
+                } else if (explicitlyCalled.length > 1) {
+                    delete state.soloLockByRoom[room.id];
+                } else if (state.soloLockByRoom[room.id] && room.members.includes(state.soloLockByRoom[room.id])) {
+                    forcedSolo = state.soloLockByRoom[room.id];
+                }
+            }
+
             runDiscussionRound(room, text, forcedSolo);
         }
 
-        function selectRelevantMembers(room, userTopic, forcedSoloPersonaId) {
-            if (forcedSoloPersonaId && state.personas[forcedSoloPersonaId]) {
+        function selectRelevantMembers(room, userTopic, forcedSoloPersonaId, explicitOnly = false) {
+            if (!explicitOnly && forcedSoloPersonaId && state.personas[forcedSoloPersonaId]) {
                 return [forcedSoloPersonaId];
             }
             if (room.members.length <= 1) return room.members;
@@ -2069,6 +2114,7 @@
                 return directlyCalled;
             }
 
+            if (explicitOnly) return [];
             return room.members;
         }
 
@@ -2142,6 +2188,7 @@
 
             for (const model of models) {
                 if (signal && signal.aborted) throw new DOMException('Aborted', 'AbortError');
+                let accumulated = '';
                 try {
                     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
                     const res = await fetch(url, {
@@ -2166,7 +2213,6 @@
                     const reader = res.body.getReader();
                     const decoder = new TextDecoder('utf-8');
                     let buffer = '';
-                    let accumulated = '';
 
                     while (true) {
                         const { done, value } = await reader.read();
@@ -2192,9 +2238,13 @@
                         }
                     }
 
-                    if (buffer.trim().startsWith('data:')) {
-                        const tailStr = buffer.trim().slice(5).trim();
-                        if (tailStr && tailStr !== '[DONE]') {
+                    buffer += decoder.decode();
+                    if (buffer.trim()) {
+                        for (const tailLine of buffer.split('\n')) {
+                            const trimmed = tailLine.trim();
+                            if (!trimmed.startsWith('data:')) continue;
+                            const tailStr = trimmed.slice(5).trim();
+                            if (!tailStr || tailStr === '[DONE]') continue;
                             try {
                                 const parsedTail = JSON.parse(tailStr);
                                 const tailParts = parsedTail?.candidates?.[0]?.content?.parts || [];
@@ -2209,7 +2259,11 @@
 
                     if (accumulated.trim()) return accumulated.trim();
                 } catch (err) {
-                    if (err.name === 'AbortError') throw err;
+                    if (err.name === 'AbortError') {
+                        if (accumulated.trim()) return accumulated.trim();
+                        throw err;
+                    }
+                    if (accumulated.trim()) return accumulated.trim();
                     lastError = err;
                 }
             }
@@ -2298,9 +2352,9 @@
 
                     const priorInRound = roundReplies.map(r => `[앞선 동역자 ${r.name}의 발언]\n${r.text}`).join('\n\n');
 
-                    const systemPrompt = `${persona.prompt}\n\n[우리 부서 배경]\n${state.ministryContext}${room.id === 'room_sermon' ? SERMON_SKILL_GUIDELINES : ''}${buildPastoralContextPrompt(room)}${buildNotebookContextPrompt(userTopic)}\n\n[대화 원칙]\n- 한국어로 명확하고 실용적으로 답변하세요.\n- 사용자 호칭은 '황장하 전도사님' 또는 '전도사님'으로 통일하세요.\n- 앞선 동역자가 이미 한 말을 반복하지 말고, 자신의 고유 역할 관점만 제시하세요.`;
+                    const systemPrompt = `${persona.prompt}\n\n[우리 부서 배경]\n${state.ministryContext}${room.id === 'room_sermon' ? SERMON_SKILL_GUIDELINES : ''}${buildPastoralContextPrompt(room)}${buildNotebookContextPrompt(userTopic)}\n\n[대화 원칙]\n- 말하기 전에 반드시 [전도사님의 이번 핵심 질문·요청]을 먼저 다시 읽고, 전도사님이 묻고자 하는 핵심에 곧바로 답하세요.\n- 앞선 동역자 발언은 참고만 하되, 앞사람 말에 끌려가며 주제에서 벗어나거나 딴소리를 하지 마세요. 앞사람과 같은 말 반복도 피하고 내 역할 관점만 간결히 덧붙이세요.\n- 한국어로 명확하고 실용적으로 답변하세요.\n- 사용자 호칭은 '황장하 전도사님' 또는 '전도사님'으로 통일하세요.`;
 
-                    const userPrompt = `[최근 대화 문맥]\n${recentHistory}\n\n${priorInRound ? `${priorInRound}\n\n` : ''}[전도사님의 현재 요청]\n${userTopic}`;
+                    const userPrompt = `[전도사님의 이번 핵심 질문·요청 (최우선 기준)]\n${userTopic}\n\n[최근 대화 문맥]\n${recentHistory}${priorInRound ? `\n\n[참고: 같은 라운드에서 앞선 동역자 발언 — 전도사님 질문의 기준을 흐리지 말 것]\n${priorInRound}` : ''}\n\n위 [전도사님의 이번 핵심 질문·요청]에 직접 답하면서 ${persona.name} 관점으로 응답해 주세요.`;
 
                     let replyText = '';
                     try {
@@ -2389,6 +2443,9 @@
             document.getElementById('ollamaUrlInput').value = state.ollamaUrl || 'http://localhost:11434';
             document.getElementById('ollamaModelInput').value = state.ollamaModel || 'gemma3:4b';
             document.getElementById('ministryContextInput').value = state.ministryContext || DEFAULT_MINISTRY_CONTEXT;
+            const intervalSel = document.getElementById('backupIntervalSelect');
+            if (intervalSel) intervalSel.value = state.backupInterval || 'off';
+            refreshBackupScheduleStatusUI();
             selectEngineTab(state.engineMode || 'gemini');
             document.getElementById('settingsModal').classList.remove('hidden');
         }
@@ -2398,7 +2455,10 @@
             state.ollamaUrl = document.getElementById('ollamaUrlInput').value.trim() || 'http://localhost:11434';
             state.ollamaModel = document.getElementById('ollamaModelInput').value.trim() || 'gemma3:4b';
             state.ministryContext = document.getElementById('ministryContextInput').value.trim() || DEFAULT_MINISTRY_CONTEXT;
+            const intervalSel = document.getElementById('backupIntervalSelect');
+            if (intervalSel) state.backupInterval = intervalSel.value || 'off';
             saveAllState();
+            refreshBackupScheduleStatusUI();
             updateEngineStatusUI();
             closeModal('settingsModal');
             showToast('✅ AI 엔진 및 부서 배경 설정이 저장되었습니다.');
@@ -3530,11 +3590,54 @@
         }
 
         // ==================== 12. 전체 사역 데이터 통합 백업·복원 ====================
-        function exportFullWorkspaceBackup() {
+        function getBackupIntervalDays(interval) {
+            if (interval === 'weekly') return 7;
+            if (interval === 'monthly') return 30;
+            return 0;
+        }
+
+        function getBackupIntervalLabel(interval) {
+            if (interval === 'weekly') return '일주일마다 (7일)';
+            if (interval === 'monthly') return '한달마다 (30일)';
+            return '수동만';
+        }
+
+        function refreshBackupScheduleStatusUI() {
+            const badge = document.getElementById('backupScheduleBadge');
+            const statusText = document.getElementById('backupScheduleStatusText');
+            const interval = state.backupInterval || 'off';
+            const days = getBackupIntervalDays(interval);
+
+            if (badge) {
+                badge.textContent = days > 0 ? `${days}일 주기` : '꺼짐';
+            }
+            if (!statusText) return;
+
+            const lastStr = state.lastBackupAt ? state.lastBackupAt.slice(0, 10) : '없음';
+            if (days === 0) {
+                statusText.textContent = `주기 알림이 꺼져 있습니다. (마지막 백업: ${lastStr})`;
+                return;
+            }
+
+            if (!state.lastBackupAt) {
+                statusText.textContent = `${getBackupIntervalLabel(interval)} 설정됨 · 마지막 백업 기록이 없어 앱을 열면 백업 파일이 자동 저장됩니다.`;
+                return;
+            }
+
+            const lastMs = Date.parse(state.lastBackupAt);
+            const dueMs = lastMs + (days * 24 * 60 * 60 * 1000);
+            const dueDateStr = getKstDateParts(new Date(dueMs)).todayStr;
+            statusText.textContent = `${getBackupIntervalLabel(interval)} · 마지막 백업: ${lastStr} / 다음 백업 예정일: ${dueDateStr}`;
+        }
+
+        function exportFullWorkspaceBackup(options = {}) {
+            const isAuto = Boolean(options && options.auto);
             const kst = getKstDateParts();
+            const nowIso = new Date().toISOString();
             const backupPayload = {
-                version: 'v5.2 Pro',
+                version: 'v5.5 Pro',
                 exportedAt: kst.todayStr,
+                backupMode: isAuto ? 'scheduled' : 'manual',
                 ministryContext: state.ministryContext,
                 personas: state.personas,
                 rooms: state.rooms,
@@ -3547,12 +3650,41 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `강릉반석교회_청소년부_전체통합백업_${kst.todayStr}.json`;
+            const suffix = isAuto ? '_주기백업' : '';
+            a.download = `강릉반석교회_청소년부_전체통합백업_${kst.todayStr}${suffix}.json`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            showToast('💾 전체 사역 데이터 통합 백업 파일이 저장되었습니다.');
+
+            state.lastBackupAt = nowIso;
+            saveAllState();
+            refreshBackupScheduleStatusUI();
+
+            if (isAuto) {
+                showToast(`⏰ ${getBackupIntervalLabel(state.backupInterval)} 주기가 되어 전체 백업 파일이 저장되었습니다.`);
+            } else {
+                showToast('💾 전체 사역 데이터 통합 백업 파일이 저장되었습니다.');
+            }
+        }
+
+        function checkScheduledBackupDue() {
+            const days = getBackupIntervalDays(state.backupInterval || 'off');
+            if (days <= 0) return;
+            if (!state.lastBackupAt) {
+                exportFullWorkspaceBackup({ auto: true });
+                return;
+            }
+            const lastMs = Date.parse(state.lastBackupAt);
+            if (Number.isNaN(lastMs)) {
+                exportFullWorkspaceBackup({ auto: true });
+                return;
+            }
+            const elapsedMs = Date.now() - lastMs;
+            const requiredMs = days * 24 * 60 * 60 * 1000;
+            if (elapsedMs >= requiredMs) {
+                exportFullWorkspaceBackup({ auto: true });
+            }
         }
 
         function importFullWorkspaceBackup(e) {
@@ -3616,9 +3748,11 @@
             }
             applyTheme();
             updateEngineStatusUI();
+            refreshBackupScheduleStatusUI();
             saveAllState();
             renderRoomList();
             renderActiveRoom();
+            setTimeout(checkScheduledBackupDue, 800);
         });
     </script>
     <script>

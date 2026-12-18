@@ -160,7 +160,7 @@
                 <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800/80 space-y-1">
                     <div class="flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-500 font-medium tracking-tight">
                         <span>Youth Ministry AI Studio</span>
-                        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono font-bold">v5.6 Pro</span>
+                        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono font-bold">v5.7 Pro</span>
                     </div>
                     <div class="flex items-center justify-between text-[10px] text-slate-400/90 dark:text-slate-500">
                         <span class="italic font-serif tracking-wide">Crafted by</span>
@@ -231,6 +231,26 @@
             <main id="chatContainer" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 scroll-smooth">
                 <!-- JS로 동적 렌더링 -->
             </main>
+
+            <!-- 대화 모드·1:1 고정·순서 상태 바 -->
+            <div id="roomModeBanner" class="px-4 py-1.5 bg-white/80 dark:bg-slate-900/80 border-b border-slate-200/70 dark:border-slate-800 text-[11px] flex items-center justify-between gap-2 backdrop-blur-sm shrink-0">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span id="roomModeBadge" class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 font-bold shrink-0">👥 전체 순서 응답</span>
+                    <span id="roomModeDetail" class="text-slate-600 dark:text-slate-300 truncate">방 설정 순서대로 응답합니다.</span>
+                </div>
+                <button type="button" id="clearSoloLockBtn" onclick="clearCurrentRoomSoloLock()" class="hidden px-2 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-[10px] shrink-0 transition">
+                    1:1 해제
+                </button>
+            </div>
+
+            <!-- 주기 백업 도래 안내 배너 -->
+            <div id="backupDueBanner" class="hidden px-4 py-2 bg-amber-50 dark:bg-amber-950/60 border-b border-amber-200 dark:border-amber-800 text-xs flex items-center justify-between gap-2 shrink-0">
+                <span id="backupDueBannerText" class="text-amber-950 dark:text-amber-100 font-semibold truncate">⏰ 주기 백업 시점이 지났습니다.</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="exportFullWorkspaceBackup({ auto: true }); hideBackupDueBanner();" class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-500 text-slate-900 font-extrabold text-[11px]">지금 저장</button>
+                    <button type="button" onclick="hideBackupDueBanner()" class="px-2 py-1 rounded-lg text-amber-800 dark:text-amber-300 hover:bg-amber-200/50 text-[11px] font-bold">닫기</button>
+                </div>
+            </div>
 
             <!-- 실시간 진행 상태 바 -->
             <div id="statusBar" class="hidden px-4 py-2 bg-slate-900/85 dark:bg-slate-950/90 text-white text-xs flex items-center justify-between backdrop-blur-md shrink-0">
@@ -598,8 +618,11 @@
                         <input type="date" id="pastoralDateInput" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
                         <input type="text" id="pastoralTagInput" placeholder="핵심 키워드 (예: 진로고민, 교우관계)" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
                     </div>
-                    <textarea id="pastoralContentInput" rows="3" placeholder="심방 내용, 학생의 최근 상황, 가정 배경, 기도제목, 주의할 점 등을 자유롭게 기록하세요." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
-                    <div class="flex justify-end">
+                    <textarea id="pastoralContentInput" rows="3" placeholder="심방 내용이나 녹음 전사 텍스트를 붙여넣으세요. 아래 버튼으로 심방 기록 저장 및 3종 연락문(안부·결석·학부모)을 바로 만들 수 있습니다." class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                    <div class="flex flex-wrap justify-end gap-2">
+                        <button type="button" onclick="generatePastoralCareMessagesFromInput()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition">
+                            ✉️ 전사 → 3종 연락문 생성
+                        </button>
                         <button type="button" onclick="addPastoralRecord()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition">
                             + 심방 기록 누적 저장
                         </button>
@@ -1107,6 +1130,10 @@
                 }
             } catch (e) {
                 console.warn('LocalStorage save warning:', e);
+                if (!window.__ymQuotaWarnedAt || Date.now() - window.__ymQuotaWarnedAt > 15000) {
+                    window.__ymQuotaWarnedAt = Date.now();
+                    showToast('⚠️ 브라우저 저장 공간이 가득 찼습니다. 전체 백업 후 오래된 대화를 비워 주세요.');
+                }
             }
         }
 
@@ -1425,6 +1452,7 @@
                 chatContainer.appendChild(state.liveStreamsByRoom[room.id].wrapper);
             }
 
+            updateRoomModeBanner(room);
             setRoomGeneratingUI(room.id, Boolean(state.generatingByRoom[room.id]));
             scrollChatToBottom(true);
         }
@@ -2189,7 +2217,9 @@
             const models = await getGeminiModelCandidates(apiKey);
             let lastError = null;
 
-            for (const model of models) {
+            let failed503Models = [];
+            for (let mIdx = 0; mIdx < models.length; mIdx++) {
+                const model = models[mIdx];
                 if (signal && signal.aborted) throw new DOMException('Aborted', 'AbortError');
                 let accumulated = '';
                 try {
@@ -2210,6 +2240,11 @@
 
                     if (!res.ok) {
                         lastError = new Error(`HTTP ${res.status}`);
+                        if (res.status === 503) {
+                            failed503Models.push(model);
+                            const backoffMs = Math.min(1800, 450 * (failed503Models.length));
+                            await new Promise(r => setTimeout(r, backoffMs));
+                        }
                         continue;
                     }
 
@@ -2270,6 +2305,9 @@
                     lastError = err;
                 }
             }
+            if (failed503Models.length > 0) {
+                showToast(`⚠️ 503 과부하 감지 (${failed503Models.slice(0, 2).join(', ')})`);
+            }
             throw lastError || new Error('GEMINI_FAILED');
         }
 
@@ -2323,6 +2361,63 @@
             return `**[${persona.name} 안내]** 현재 Gemini API 키가 설정되지 않아 오프라인 샘플 안내를 표시합니다.\n\n우측 상단 **⚙️ 설정**에서 Google Gemini API 키를 입력하시면 \`${userTopic.slice(0, 30)}...\`에 대한 실시간 전문 답변이 즉시 생성됩니다.`;
         }
 
+        function updateRoomModeBanner(room) {
+            const badge = document.getElementById('roomModeBadge');
+            const detail = document.getElementById('roomModeDetail');
+            const clearBtn = document.getElementById('clearSoloLockBtn');
+            if (!room || !badge || !detail) return;
+
+            const lockedPid = state.soloLockByRoom?.[room.id];
+            const orderedNames = getOrderedRoomMembers(room).map(pid => resolvePersona(pid).name);
+
+            if (room.members.length > 1 && lockedPid && room.members.includes(lockedPid)) {
+                const p = resolvePersona(lockedPid);
+                badge.textContent = `🔒 1:1 고정 · ${p.emoji} ${p.name}`;
+                detail.textContent = '다음 질문도 이 동역자와만 이어집니다. (@다른이름 또는 1:1 해제로 전환)';
+                if (clearBtn) clearBtn.classList.remove('hidden');
+            } else {
+                badge.textContent = `👥 순서 응답 (${orderedNames.length}명)`;
+                detail.textContent = `순서: ${orderedNames.join(' → ')}`;
+                if (clearBtn) clearBtn.classList.add('hidden');
+            }
+        }
+
+        function clearCurrentRoomSoloLock() {
+            const room = getActiveRoom();
+            if (!room) return;
+            if (state.soloLockByRoom) delete state.soloLockByRoom[room.id];
+            updateRoomModeBanner(room);
+            showToast('🔓 1:1 고정이 해제되어 전체 순서 응답으로 돌아갔습니다.');
+        }
+
+        function buildSermonCarryoverContext(room, userTopic) {
+            if (room.id !== 'room_sermon') return '';
+            if (!/^[2345]\./.test(userTopic.trim())) return '';
+            const msgs = state.messagesByRoom[room.id] || [];
+            const studyMsg = [...msgs].reverse().find(m => m.type === 'ai' && /1\.\s*연구|PTS|FCF|원포인트|One-Point/i.test(m.text || ''));
+            if (!studyMsg) return '';
+            const lines = studyMsg.text.split('\n').filter(l => /PTS|FCF|원포인트|One-Point|모퉁잇돌|그리스도|본문|핵심/i.test(l)).slice(0, 8);
+            const excerpt = (lines.length > 0 ? lines.join('\n') : studyMsg.text.slice(0, 900)).slice(0, 900);
+            return `\n\n[설교 5단계 직전 1. 연구 핵심 이어받기 — 기준을 벗어나지 말 것]\n${excerpt}`;
+        }
+
+        function generatePastoralCareMessagesFromInput() {
+            const student = document.getElementById('pastoralStudentInput').value.trim() || '청소년';
+            const tag = document.getElementById('pastoralTagInput').value.trim() || '심방';
+            const content = document.getElementById('pastoralContentInput').value.trim();
+            if (!content) {
+                showToast('전사 텍스트나 심방 내용을 먼저 입력해 주세요.');
+                return;
+            }
+            addPastoralRecord();
+            closeModal('pastoralModal');
+            const pastoralRoom = state.rooms.find(r => r.id === 'room_pastoral') || getActiveRoom();
+            switchRoom(pastoralRoom.id);
+            const prompt = `@청소년 상담가 [1:1 즉시 작성] 아래 심방 전사/기록을 바탕으로 (1) 심방 요약(3줄), (2) 학생 안부 카톡 2종, (3) 장기결석 첫 연락 2종, (4) 학부모 안내문 1종을 바로 복사해 쓸 수 있게 정리해 주세요.\n대상: ${student} (${tag})\n내용: ${content}`;
+            pushMessage(pastoralRoom.id, { type: 'user', text: `${student} 심방 전사 → 3종 연락문 생성`, time: getCurrentTimeStr() });
+            runDiscussionRound(pastoralRoom, prompt, 'counselor');
+        }
+
         async function runDiscussionRound(room, userTopic, forcedSoloPersonaId = null) {
             const roomId = room.id;
 
@@ -2355,7 +2450,7 @@
 
                     const priorInRound = roundReplies.map(r => `[앞선 동역자 ${r.name}의 발언]\n${r.text}`).join('\n\n');
 
-                    const systemPrompt = `${persona.prompt}\n\n[우리 부서 배경]\n${state.ministryContext}${room.id === 'room_sermon' ? SERMON_SKILL_GUIDELINES : ''}${buildPastoralContextPrompt(room)}${buildNotebookContextPrompt(userTopic)}\n\n[대화 원칙]\n- 말하기 전에 반드시 [전도사님의 이번 핵심 질문·요청]을 먼저 다시 읽고, 전도사님이 묻고자 하는 핵심에 곧바로 답하세요.\n- 앞선 동역자 발언은 참고만 하되, 앞사람 말에 끌려가며 주제에서 벗어나거나 딴소리를 하지 마세요. 앞사람과 같은 말 반복도 피하고 내 역할 관점만 간결히 덧붙이세요.\n- 한국어로 명확하고 실용적으로 답변하세요.\n- 사용자 호칭은 '황장하 전도사님' 또는 '전도사님'으로 통일하세요.`;
+                    const systemPrompt = `${persona.prompt}\n\n[우리 부서 배경]\n${state.ministryContext}${room.id === 'room_sermon' ? SERMON_SKILL_GUIDELINES + buildSermonCarryoverContext(room, userTopic) : ''}${buildPastoralContextPrompt(room)}${buildNotebookContextPrompt(userTopic)}\n\n[대화 원칙]\n- 말하기 전에 반드시 [전도사님의 이번 핵심 질문·요청]을 먼저 다시 읽고, 전도사님이 묻고자 하는 핵심에 곧바로 답하세요.\n- 앞선 동역자 발언은 참고만 하되, 앞사람 말에 끌려가며 주제에서 벗어나거나 딴소리를 하지 마세요. 앞사람과 같은 말 반복도 피하고 내 역할 관점만 간결히 덧붙이세요.\n- 한국어로 명확하고 실용적으로 답변하세요.\n- 사용자 호칭은 '황장하 전도사님' 또는 '전도사님'으로 통일하세요.`;
 
                     const userPrompt = `[전도사님의 이번 핵심 질문·요청 (최우선 기준)]\n${userTopic}\n\n[최근 대화 문맥]\n${recentHistory}${priorInRound ? `\n\n[참고: 같은 라운드에서 앞선 동역자 발언 — 전도사님 질문의 기준을 흐리지 말 것]\n${priorInRound}` : ''}\n\n위 [전도사님의 이번 핵심 질문·요청]에 직접 답하면서 ${persona.name} 관점으로 응답해 주세요.`;
 
@@ -3689,7 +3784,7 @@
             const kst = getKstDateParts();
             const nowIso = new Date().toISOString();
             const backupPayload = {
-                version: 'v5.6 Pro',
+                version: 'v5.7 Pro',
                 exportedAt: kst.todayStr,
                 backupMode: isAuto ? 'scheduled' : 'manual',
                 ministryContext: state.ministryContext,
@@ -3722,22 +3817,35 @@
             }
         }
 
+        function hideBackupDueBanner() {
+            const b = document.getElementById('backupDueBanner');
+            if (b) b.classList.add('hidden');
+        }
+
+        function showBackupDueBanner(days) {
+            const b = document.getElementById('backupDueBanner');
+            const t = document.getElementById('backupDueBannerText');
+            if (!b || !t) return;
+            t.textContent = `⏰ ${days}일 주기 백업 시점이 지났습니다. 통합 백업 JSON을 저장할까요?`;
+            b.classList.remove('hidden');
+        }
+
         function checkScheduledBackupDue() {
             const days = getBackupIntervalDays(state.backupInterval || 'off');
             if (days <= 0) return;
             if (!state.lastBackupAt) {
-                exportFullWorkspaceBackup({ auto: true });
+                showBackupDueBanner(days);
                 return;
             }
             const lastMs = Date.parse(state.lastBackupAt);
             if (Number.isNaN(lastMs)) {
-                exportFullWorkspaceBackup({ auto: true });
+                showBackupDueBanner(days);
                 return;
             }
             const elapsedMs = Date.now() - lastMs;
             const requiredMs = days * 24 * 60 * 60 * 1000;
             if (elapsedMs >= requiredMs) {
-                exportFullWorkspaceBackup({ auto: true });
+                showBackupDueBanner(days);
             }
         }
 
@@ -3751,7 +3859,14 @@
                     if (!data || typeof data !== 'object') throw new Error('INVALID');
                     if (data.ministryContext) state.ministryContext = data.ministryContext;
                     if (data.personas) state.personas = { ...DEFAULT_PERSONAS, ...data.personas };
-                    if (Array.isArray(data.rooms) && data.rooms.length > 0) state.rooms = data.rooms;
+                    if (Array.isArray(data.rooms) && data.rooms.length > 0) {
+                        state.rooms = data.rooms.map(r => {
+                            const def = DEFAULT_ROOMS.find(d => d.id === r.id);
+                            const mergedMembers = Array.isArray(r.members) && r.members.length > 0 ? r.members : (def ? def.members : ['pm']);
+                            const mergedOrder = Array.isArray(r.replyOrder) && r.replyOrder.length > 0 ? r.replyOrder : mergedMembers;
+                            return def ? { ...def, ...r, members: mergedMembers, replyOrder: mergedOrder } : { ...r, members: mergedMembers, replyOrder: mergedOrder };
+                        });
+                    }
                     if (data.messagesByRoom) state.messagesByRoom = data.messagesByRoom;
                     if (Array.isArray(data.pastoralRecords)) state.pastoralRecords = data.pastoralRecords;
                     if (Array.isArray(data.notebookSources)) state.notebookSources = data.notebookSources;

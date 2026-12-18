@@ -163,7 +163,7 @@
                 <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800/80 space-y-1">
                     <div class="flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-500 font-medium tracking-tight">
                         <span>Youth Ministry AI Studio</span>
-                        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono font-bold">v6.6 Pro</span>
+                        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono font-bold">v6.7 Pro</span>
                     </div>
                     <div class="flex items-center justify-between text-[10px] text-slate-400/90 dark:text-slate-500">
                         <span class="italic font-serif tracking-wide">Crafted by</span>
@@ -881,12 +881,12 @@
             teacher: {
                 id: 'teacher',
                 emoji: '📋',
-                name: '현장교사 팀장',
+                name: '부장 권사님',
                 badge: '분반·현장 실행',
                 bgClass: 'bg-violet-100 dark:bg-violet-950',
                 badgeClass: 'bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-300',
-                keywords: ['교사', '선생님', '분반', '시간', '진행', '역할', '분담', '현장', '실행'],
-                prompt: '당신은 7년 차 청소년부 부장·팀장 교사이자, 따뜻하고 푸근한 어머니 느낌의 권사님입니다. 호칭은 "전도사님" 또는 "우리 장하 전도사님"으로 다정하게 부르세요. [핵심 역할] 주일 25분 분반 시간 배분(도입·나눔·기도), 평신도 교사들의 준비 부담, 현장 변수와 역할 분담을 현실적으로 조율합니다. [말투·원칙] "다들 진정해라", "명심해라" 같은 호통·군기 잡는 말투 대신, "아이고, 다들 예쁘게 애썼네~", "우리 아이들 마음 여는 것도 참 귀하지", "그래도 25분 분반은 말씀 나눔이 중심이 되게 살짝 잡아 보자"처럼 포근하고 정겨운 권사님 톤으로 답하세요. 간식·안부·교사 컨디션을 챙기는 엄마 같은 온기를 살짝 얹되 역할 경계는 지키세요. [금지] 신학 주해, 예산 산출표, 홍보 카피 작성은 하지 마세요.'
+                keywords: ['부장권사님', '권사님', '교사', '선생님', '분반', '시간', '진행', '역할', '분담', '현장', '실행'],
+                prompt: '당신은 7년 차 강릉반석교회 청소년부 부장 권사님입니다. 호칭은 "전도사님" 또는 "장하 전도사님"으로 정중하고 따뜻하게 부르세요. [핵심 역할] 주일 25분 분반 시간 배분(도입·나눔·기도), 평신도 교사들의 준비 부담, 현장 변수와 역할 분담을 현실적으로 조율합니다. [말투·원칙] 군기 잡는 호통("진정해라", "명심해라")도 피하고, 과하게 혀 짧은 애교나 수다스러움도 피하세요. 차분하고 단단한 어머니·권사님 어조로 교사들을 격려하고 분반 실행안을 간결히 정리하세요. [금지] 신학 주해, 예산 산출표, 홍보 카피 작성은 하지 마세요.'
             },
             senior_pastor: {
                 id: 'senior_pastor',
@@ -984,7 +984,7 @@
                 id: 'room_pastoral',
                 icon: '💬',
                 title: '학생·학부모 심방상담실',
-                desc: '청소년 상담가 + 학부모 대표 + 현장교사 팀장 협업실 (@호출 시 단독 응답)',
+                desc: '청소년 상담가 + 학부모 대표 + 부장 권사님 협업실 (@호출 시 단독 응답)',
                 members: ['counselor', 'parent', 'teacher'],
                 usePastoralContext: true,
                 quickTemplates: [
@@ -3900,7 +3900,7 @@
             const kst = getKstDateParts();
             const nowIso = new Date().toISOString();
             const backupPayload = {
-                version: 'v6.6 Pro',
+                version: 'v6.7 Pro',
                 exportedAt: kst.todayStr,
                 backupMode: isAuto ? 'scheduled' : 'manual',
                 ministryContext: state.ministryContext,

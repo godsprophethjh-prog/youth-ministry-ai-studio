@@ -163,7 +163,7 @@
                 <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800/80 space-y-1">
                     <div class="flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-500 font-medium tracking-tight">
                         <span>Youth Ministry AI Studio</span>
-                        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono font-bold">v6.7 Pro</span>
+                        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono font-bold">v6.8 Pro</span>
                     </div>
                     <div class="flex items-center justify-between text-[10px] text-slate-400/90 dark:text-slate-500">
                         <span class="italic font-serif tracking-wide">Crafted by</span>
@@ -254,6 +254,20 @@
                     <button type="button" onclick="deleteSelectedMessages()" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px]">선택 삭제</button>
                     <button type="button" onclick="toggleMessageSelectMode(false)" class="px-2 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-rose-100 dark:hover:bg-rose-900/50 font-bold text-[11px]">취소</button>
                 </div>
+            </div>
+
+            <!-- 단톡방 내 대화 검색·필터 바 -->
+            <div id="chatSearchBar" class="px-4 py-1.5 bg-white/80 dark:bg-slate-900/80 border-b border-slate-200/70 dark:border-slate-800 flex items-center gap-2 shrink-0 z-10">
+                <span class="text-xs text-slate-400">🔍</span>
+                <input
+                    type="text"
+                    id="chatSearchInput"
+                    oninput="handleChatSearchInput(this.value)"
+                    placeholder="현재 방 대화·학생 이름·키워드 검색..."
+                    class="flex-1 bg-transparent text-xs text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none"
+                >
+                <span id="chatSearchCount" class="text-[10px] font-bold text-slate-400 shrink-0"></span>
+                <button type="button" id="chatSearchClearBtn" onclick="clearChatSearch()" class="hidden text-[10px] font-bold text-slate-500 hover:text-rose-500 shrink-0">지우기</button>
             </div>
 
             <!-- 채팅 메시지 본문 영역 -->
@@ -545,7 +559,7 @@
                     <h3 class="font-bold text-base flex items-center gap-2">
                         <span>👥</span> AI 사역 동역자(페르소나) 역할 관리
                     </h3>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">현재 총 <span id="personasTotalCount" class="font-bold text-indigo-600 dark:text-indigo-400">10</span>명의 동역자가 등록되어 있습니다. 지침을 수정하거나 새 동역자를 추가할 수 있습니다.</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">현재 총 <span id="personasTotalCount" class="font-bold text-indigo-600 dark:text-indigo-400">11</span>명의 동역자가 등록되어 있습니다. 지침을 수정하거나 새 동역자를 추가할 수 있습니다.</p>
                 </div>
                 <button onclick="closeModal('personasModal')" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
             </div>
@@ -745,6 +759,9 @@
                     <button type="button" onclick="markCurrentReportCompleted()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition" title="데이터는 삭제하지 않고 이번 보고서 체크만 모두 해제합니다">
                         ✅ 이번 주 보고 완료 (체크 해제)
                     </button>
+                    <button type="button" onclick="cloneLatestWeeklyItemsToCurrent()" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-800 text-xs font-bold transition" title="가장 최근 출결·사역·기도·다음주 항목을 오늘 날짜 기준으로 복제합니다">
+                        🔁 최근 항목 복제
+                    </button>
                     <button type="button" onclick="exportWeeklyDbJson()" class="px-2.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 text-xs font-semibold text-slate-700 dark:text-slate-200">
                         💾 JSON 백업
                     </button>
@@ -815,6 +832,7 @@
   - 설교 원포인트와 직결되는 15~20분 분량의 참여형 활동·토론·게임 2가지 제안.
 - **5. 소그룹 나눔지:**
   - 교사들이 주일 분반(25분)에서 바로 쓸 수 있는 [마음 열기 질문 1개 - 말씀 확인 질문 2개 - 삶 적용 및 서로 기도하기] 나눔지 완성본.
+  - 마무리 찬양 1곡 추천, QuizN·Padlet 등 디지털 참여형 옵션 1가지, 교사 1줄 진행 팁을 함께 덧붙일 것.
 `;
 
         const DEFAULT_PERSONAS = {
@@ -1008,7 +1026,7 @@
                 id: 'room_event',
                 icon: '🎪',
                 title: '수련회·행사·분반 기획실',
-                desc: '중2 학생 + 레크 기획 + 교사팀장 + 사역총괄 PM 4인 협업실 (@호출 시 단독 응답)',
+                desc: '중2 학생 + 레크 기획 + 부장 권사님 + 사역총괄 PM 4인 협업실 (@호출 시 단독 응답)',
                 members: ['student_m2', 'rec', 'teacher', 'pm'],
                 usePastoralContext: false,
                 quickTemplates: [
@@ -1539,6 +1557,7 @@
                 chatContainer.appendChild(state.liveStreamsByRoom[room.id].wrapper);
             }
 
+            clearChatSearch();
             updateRoomModeBanner(room);
             setRoomGeneratingUI(room.id, Boolean(state.generatingByRoom[room.id]));
             scrollChatToBottom(true);
@@ -3900,7 +3919,7 @@
             const kst = getKstDateParts();
             const nowIso = new Date().toISOString();
             const backupPayload = {
-                version: 'v6.7 Pro',
+                version: 'v6.8 Pro',
                 exportedAt: kst.todayStr,
                 backupMode: isAuto ? 'scheduled' : 'manual',
                 ministryContext: state.ministryContext,
@@ -4135,6 +4154,67 @@
             showToast(`🗑️ 선택한 대화 ${deletedCount}개가 삭제되었습니다.`);
         }
 
+
+        let activeChatSearchQuery = '';
+
+        function handleChatSearchInput(val) {
+            activeChatSearchQuery = (val || '').trim().toLowerCase();
+            const clearBtn = document.getElementById('chatSearchClearBtn');
+            const countEl = document.getElementById('chatSearchCount');
+            if (clearBtn) {
+                if (activeChatSearchQuery) clearBtn.classList.remove('hidden');
+                else clearBtn.classList.add('hidden');
+            }
+            const room = getActiveRoom();
+            const msgs = (room && state.messagesByRoom[room.id]) || [];
+            const chatContainer = document.getElementById('chatContainer');
+            if (!chatContainer) return;
+            const items = Array.from(chatContainer.children).slice(1);
+            let matched = 0;
+            items.forEach((el, idx) => {
+                const msg = msgs[idx];
+                if (!msg) return;
+                const personaName = msg.type === 'ai' ? (resolvePersona(msg.personaId)?.name || '') : '전도사님';
+                const hay = `${personaName} ${msg.text || ''}`.toLowerCase();
+                const hit = !activeChatSearchQuery || hay.includes(activeChatSearchQuery);
+                el.style.display = hit ? '' : 'none';
+                if (activeChatSearchQuery && hit) matched++;
+            });
+            if (countEl) {
+                countEl.textContent = activeChatSearchQuery ? `${matched}건 일치` : '';
+            }
+        }
+
+        function clearChatSearch() {
+            const input = document.getElementById('chatSearchInput');
+            if (input) input.value = '';
+            handleChatSearchInput('');
+        }
+
+        function cloneLatestWeeklyItemsToCurrent() {
+            const kst = getKstDateParts();
+            let clonedCount = 0;
+            ['attendance', 'ministry', 'prayer', 'nextWeek'].forEach(cat => {
+                const list = state.weeklyDb[cat] || [];
+                if (list.length > 0) {
+                    const srcItem = list[0];
+                    const copy = JSON.parse(JSON.stringify(srcItem));
+                    copy.id = `w_${cat}_${Date.now()}_${clonedCount}`;
+                    copy.date = cat === 'nextWeek' ? kst.nextWeekStartStr : kst.todayStr;
+                    copy.included = true;
+                    list.unshift(copy);
+                    clonedCount++;
+                }
+            });
+            if (clonedCount === 0) {
+                showToast('복제할 최근 주간보고서 항목이 없습니다.');
+                return;
+            }
+            saveWeeklyDb();
+            renderWeeklyTabBody();
+            showToast(`🔁 최근 항목 ${clonedCount}개를 오늘/다음주 기준으로 복제했습니다.`);
+        }
+
         // 앱 초기화 실행
         window.addEventListener('DOMContentLoaded', () => {
             const chatContainer = document.getElementById('chatContainer');
@@ -4198,11 +4278,7 @@
             }
         });
 
-        document.addEventListener('pointerdown', function () {
-            if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-                document.documentElement.requestFullscreen().catch(function () {});
-            }
-        }, { once: true });
+
     </script>
 </body>
 </html>

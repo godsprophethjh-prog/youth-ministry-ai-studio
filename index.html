@@ -163,7 +163,7 @@
                 <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800/80 space-y-1">
                     <div class="flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-500 font-medium tracking-tight">
                         <span>Youth Ministry AI Studio</span>
-                        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono font-bold">v6.8 Pro</span>
+                        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono font-bold">v7.0</span>
                     </div>
                     <div class="flex items-center justify-between text-[10px] text-slate-400/90 dark:text-slate-500">
                         <span class="italic font-serif tracking-wide">Crafted by</span>
@@ -810,7 +810,7 @@
         }
 
         // ==================== 1. 핵심 상수 및 페르소나 정의 ====================
-        const DEFAULT_MINISTRY_CONTEXT = '강릉반석교회 청소년부(중1~고3) 사역 현장입니다. 주일예배 설교(15~20분), 분반공부(25분), 심방 및 학부모·교사 소통, 수련회·행사 기획, 주간 사역보고서 작성을 실무 중심으로 돕습니다.';
+        const DEFAULT_MINISTRY_CONTEXT = '강릉반석교회 청소년부(중1~고3) 사역 현장입니다. 학생 인원은 약 30~40명이며, 교사 인원은 7명이고 연령대는 주로 40~50대입니다. 주일예배 설교(15~20분, 구어체·복음 중심·PPT 연계), 분반공부(25분, 40~50대 교사들이 부담 없이 인도할 수 있는 질문지·진행 팁), 학생·학부모 심방 및 소통(안부·장기결석·가정 연계), 수련회·절기 행사 기획(안전·인솔·예산 품의), 주간 사역(계획)보고서 및 누적 아카이브 작성을 실무 중심으로 돕습니다.';
 
         const SERMON_SKILL_GUIDELINES = `
 [청소년부 설교·예배 5단계 전문 스킬 워크플로우]
@@ -898,7 +898,7 @@
             },
             teacher: {
                 id: 'teacher',
-                emoji: '📋',
+                emoji: '🌷',
                 name: '부장 권사님',
                 badge: '분반·현장 실행',
                 bgClass: 'bg-violet-100 dark:bg-violet-950',
@@ -949,13 +949,15 @@
         };
 
         function resolvePersona(personaId) {
-            if (personaId && state.personas && state.personas[personaId]) {
-                return state.personas[personaId];
+            const p = (personaId && state.personas && state.personas[personaId])
+                || (personaId && DEFAULT_PERSONAS[personaId])
+                || DEFAULT_PERSONAS.media;
+            if (personaId === 'teacher' && p) {
+                const fixedEmoji = (!p.emoji || p.emoji === '📋') ? '🌷' : p.emoji;
+                const fixedName = (!p.name || p.name.includes('교사') || p.name.includes('팀장')) ? '부장 권사님' : p.name;
+                return { ...p, emoji: fixedEmoji, name: fixedName, prompt: DEFAULT_PERSONAS.teacher.prompt };
             }
-            if (personaId && DEFAULT_PERSONAS[personaId]) {
-                return DEFAULT_PERSONAS[personaId];
-            }
-            return DEFAULT_PERSONAS.media;
+            return p;
         }
 
         // ==================== 2. 5개 핵심 단톡방 정의 ====================
@@ -1125,7 +1127,7 @@
         }
 
         function loadInitialPersonas() {
-            const saved = safeLoadJsonObject('ym_personas_v4');
+            const saved = safeLoadJsonObject('ym_personas_v5');
             const merged = JSON.parse(JSON.stringify(DEFAULT_PERSONAS));
             Object.keys(saved).forEach(k => {
                 if (saved[k] && saved[k].name) {
@@ -1141,7 +1143,7 @@
         }
 
         function loadInitialRooms() {
-            const saved = safeLoadJsonArray('ym_rooms_v7');
+            const saved = safeLoadJsonArray('ym_rooms_v8');
             if (saved.length > 0) {
                 const allPersonas = loadInitialPersonas();
                 const mapped = saved.map(r => {
@@ -1193,7 +1195,7 @@
             pastoralRecords: safeLoadJsonArray('ym_pastoral_records_v1'),
             notebookSources: safeLoadJsonArray('ym_notebook_sources_v1'),
             weeklyDb: loadInitialWeeklyDb(),
-            activeRoomId: localStorage.getItem('ym_active_room_v7') || 'room_sermon',
+            activeRoomId: localStorage.getItem('ym_active_room_v8') || 'room_sermon',
             darkMode: localStorage.getItem('ym_dark_mode') === 'true',
             notifEnabled: localStorage.getItem('ym_notif_enabled') !== 'false',
             backupInterval: localStorage.getItem('ym_backup_interval_v1') || 'off',
@@ -1214,12 +1216,12 @@
                 localStorage.setItem('ym_ollama_model', state.ollamaModel);
                 localStorage.setItem('ym_gemini_api_key', state.apiKey);
                 localStorage.setItem('ym_ministry_context', state.ministryContext);
-                localStorage.setItem('ym_personas_v4', JSON.stringify(state.personas));
-                localStorage.setItem('ym_rooms_v7', JSON.stringify(state.rooms));
+                localStorage.setItem('ym_personas_v5', JSON.stringify(state.personas));
+                localStorage.setItem('ym_rooms_v8', JSON.stringify(state.rooms));
                 localStorage.setItem('ym_messages_v2', JSON.stringify(state.messagesByRoom));
                 localStorage.setItem('ym_pastoral_records_v1', JSON.stringify(state.pastoralRecords));
                 localStorage.setItem('ym_notebook_sources_v1', JSON.stringify(state.notebookSources));
-                localStorage.setItem('ym_active_room_v7', state.activeRoomId);
+                localStorage.setItem('ym_active_room_v8', state.activeRoomId);
                 localStorage.setItem('ym_dark_mode', String(state.darkMode));
                 localStorage.setItem('ym_notif_enabled', String(state.notifEnabled));
                 localStorage.setItem('ym_backup_interval_v1', state.backupInterval || 'off');
@@ -2248,7 +2250,7 @@
                 parent: ['학부모대표', '학부모님', '학부모', '어머님', '엄마', '부모님', '집사님'],
                 student_m2: ['수미', '수미야', '수미는', '수미가', '중2학생대표', '중2학생', '학생대표', '중2', '학생은', '학생이', '청소년대표'],
                 rec: ['레크리에이션기획자', '레크기획자', '레크리에이션', '레크담당', '레크', '게임기획', '오프닝기획'],
-                teacher: ['권사님', '부장권사님', '현장교사팀장', '교사팀장', '교사는', '교사가', '교사도', '교사', '팀장님', '부장선생님', '부장집사님', '선생님은', '선생님'],
+                teacher: ['권사님', '부장권사님', '현장부장 권사님', '부장 권사님', '교사는', '교사가', '교사도', '교사', '팀장님', '부장선생님', '부장집사님', '선생님은', '선생님'],
                 senior_pastor: ['담임목사님', '담임목사', '목사님', '목사', '담목님'],
                 worship: ['찬양예배디렉터', '찬양디렉터', '예배디렉터', '찬양팀인도자', '찬양팀', '콘티담당', '디렉터'],
                 media: ['미디어홍보간사', '미디어간사', '홍보간사', '간사님', '미디어담당', '홍보담당', '디자인담당', '미디어'],
@@ -2277,10 +2279,11 @@
         function buildNotebookContextPrompt(userTopic) {
             if (!state.notebookSources || state.notebookSources.length === 0) return '';
             const keywords = userTopic.split(/\s+/).filter(w => w.length >= 2);
-            const snippets = state.notebookSources.map(src => {
+            const selected = state.notebookSources.slice(0, 3);
+            const snippets = selected.map(src => {
                 const content = src.content || '';
                 if (content.length <= 1800) {
-                    return `[참고자료: ${src.title}]\n${content}`;
+                    return `[참고자료: ${src.title} (전문 반영)]\n${content}`;
                 }
                 let bestIdx = 0;
                 for (const kw of keywords) {
@@ -2290,9 +2293,12 @@
                         break;
                     }
                 }
-                return `[참고자료: ${src.title} (핵심 발췌)]\n${content.slice(bestIdx, bestIdx + 1800)}`;
+                return `[참고자료: ${src.title} (총 ${content.length.toLocaleString()}자 중 일부 발췌)]\n${content.slice(bestIdx, bestIdx + 1800)}`;
             });
-            return `\n\n[전도사님이 등록한 참고 PDF/문헌 자료]\n${snippets.slice(0, 3).join('\n\n')}`;
+            const omittedNote = state.notebookSources.length > 3
+                ? `\n(안내: 등록된 자료 ${state.notebookSources.length}건 중 상위 3건만 이번 턴에 포함됨)`
+                : '';
+            return `\n\n[전도사님이 등록한 참고 PDF/문헌 자료]${omittedNote}\n${snippets.join('\n\n')}`;
         }
 
         function buildPastoralContextPrompt(room) {
@@ -3919,7 +3925,7 @@
             const kst = getKstDateParts();
             const nowIso = new Date().toISOString();
             const backupPayload = {
-                version: 'v6.8 Pro',
+                version: 'v7.0',
                 exportedAt: kst.todayStr,
                 backupMode: isAuto ? 'scheduled' : 'manual',
                 ministryContext: state.ministryContext,

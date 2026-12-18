@@ -163,7 +163,7 @@
                 <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800/80 space-y-1">
                     <div class="flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-500 font-medium tracking-tight">
                         <span>Youth Ministry AI Studio</span>
-                        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono font-bold">v6.1 Pro</span>
+                        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono font-bold">v6.2 Pro</span>
                     </div>
                     <div class="flex items-center justify-between text-[10px] text-slate-400/90 dark:text-slate-500">
                         <span class="italic font-serif tracking-wide">Crafted by</span>
@@ -922,7 +922,7 @@
                 id: 'comforter',
                 emoji: '🌿',
                 name: '조용한 동행자',
-                badge: 'INFJ 무조건 편',
+                badge: '무조건 INFJ 편',
                 bgClass: 'bg-lime-100 dark:bg-lime-950',
                 badgeClass: 'bg-lime-100 text-lime-800 dark:bg-lime-950 dark:text-lime-300',
                 keywords: ['위로', '힘들어', '지쳐', '피곤', '무기력', '외로워', '혼자', '속상', '버텨', '기도', '안아줘', '힘내', '쉬고'],
@@ -1111,9 +1111,11 @@
             const merged = JSON.parse(JSON.stringify(DEFAULT_PERSONAS));
             Object.keys(saved).forEach(k => {
                 if (saved[k] && saved[k].name) {
+                    const patched = { ...saved[k] };
+                    if (patched.badge === 'INFJ 무조건 편') patched.badge = '무조건 INFJ 편';
                     merged[k] = {
                         ...(merged[k] || {}),
-                        ...saved[k]
+                        ...patched
                     };
                 }
             });
@@ -1474,6 +1476,21 @@
             renderActiveRoom();
         }
 
+        function renderRoomMembersPills(room) {
+            const pillsEl = document.getElementById('currentRoomMembersPills');
+            if (!pillsEl || !room) return;
+            const ordered = getOrderedRoomMembers(room);
+            const lockedPid = state.soloLockByRoom?.[room.id];
+            const memberBtns = ordered.map(pid => {
+                const p = resolvePersona(pid);
+                const isLocked = room.members.length > 1 && lockedPid === pid;
+                const lockRing = isLocked ? 'ring-2 ring-amber-400 border border-amber-500' : 'border border-transparent';
+                return `<button type="button" onclick="mentionPersonaInInput('${pid}')" title="터치하면 @${escapeHtml(p.name)} 호출이 입력됩니다" class="inline-flex items-center justify-center gap-1 h-6 px-2.5 rounded-full text-[10px] font-bold leading-none whitespace-nowrap ${p.badgeClass} ${lockRing} hover:opacity-85 active:scale-95 transition cursor-pointer">${isLocked ? '🔒' : ''}${escapeHtml(p.emoji)} ${escapeHtml(p.name)}</button>`;
+            }).join('');
+            const manageBtn = `<button type="button" onclick="openRoomMembersModal()" title="이 방에 AI 동역자 초대 또는 제외" class="inline-flex items-center justify-center gap-1 h-6 px-2.5 rounded-full text-[10px] font-bold leading-none whitespace-nowrap bg-slate-200/90 hover:bg-indigo-600 hover:text-white dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-indigo-600 text-slate-700 transition cursor-pointer">➕ 멤버 관리</button>`;
+            pillsEl.innerHTML = memberBtns + manageBtn;
+        }
+
         function renderActiveRoom() {
             const room = getActiveRoom();
             if (!room) return;
@@ -1482,19 +1499,7 @@
             document.getElementById('currentRoomTitle').textContent = room.title;
             document.getElementById('currentRoomMemberCount').textContent = `${room.members.length + 1}`;
 
-            const pillsEl = document.getElementById('currentRoomMembersPills');
-            if (pillsEl) {
-                const ordered = getOrderedRoomMembers(room);
-                const lockedPid = state.soloLockByRoom?.[room.id];
-                const memberBtns = ordered.map(pid => {
-                    const p = resolvePersona(pid);
-                    const isLocked = room.members.length > 1 && lockedPid === pid;
-                    const lockRing = isLocked ? 'ring-2 ring-amber-400 border border-amber-500' : 'border border-transparent';
-                    return `<button type="button" onclick="mentionPersonaInInput('${pid}')" title="터치하면 @${escapeHtml(p.name)} 호출이 입력됩니다" class="inline-flex items-center justify-center gap-1 h-6 px-2.5 rounded-full text-[10px] font-bold leading-none whitespace-nowrap ${p.badgeClass} ${lockRing} hover:opacity-85 active:scale-95 transition cursor-pointer">${isLocked ? '🔒' : ''}${escapeHtml(p.emoji)} ${escapeHtml(p.name)}</button>`;
-                }).join('');
-                const manageBtn = `<button type="button" onclick="openRoomMembersModal()" title="이 방에 AI 동역자 초대 또는 제외" class="inline-flex items-center justify-center gap-1 h-6 px-2.5 rounded-full text-[10px] font-bold leading-none whitespace-nowrap bg-slate-200/90 hover:bg-indigo-600 hover:text-white dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-indigo-600 text-slate-700 transition cursor-pointer">➕ 멤버 관리</button>`;
-                pillsEl.innerHTML = memberBtns + manageBtn;
-            }
+            renderRoomMembersPills(room);
 
             const sermonBar = document.getElementById('sermonSkillBar');
             const ministryBar = document.getElementById('ministryQuickBar');
@@ -2201,6 +2206,8 @@
                 } else if (state.soloLockByRoom[room.id] && room.members.includes(state.soloLockByRoom[room.id])) {
                     forcedSolo = state.soloLockByRoom[room.id];
                 }
+                updateRoomModeBanner(room);
+                renderRoomMembersPills(room);
             }
 
             runDiscussionRound(room, text, forcedSolo);
@@ -2491,6 +2498,7 @@
             if (!room) return;
             if (state.soloLockByRoom) delete state.soloLockByRoom[room.id];
             updateRoomModeBanner(room);
+            renderRoomMembersPills(room);
             showToast('🔓 1:1 고정이 해제되어 전체 순서 응답으로 돌아갔습니다.');
         }
 
@@ -2607,6 +2615,10 @@
             } finally {
                 delete state.abortControllersByRoom[roomId];
                 setRoomGeneratingUI(roomId, false);
+                if (roomId === state.activeRoomId) {
+                    updateRoomModeBanner(room);
+                    renderRoomMembersPills(room);
+                }
             }
         }
 
@@ -3888,7 +3900,7 @@
             const kst = getKstDateParts();
             const nowIso = new Date().toISOString();
             const backupPayload = {
-                version: 'v6.1 Pro',
+                version: 'v6.2 Pro',
                 exportedAt: kst.todayStr,
                 backupMode: isAuto ? 'scheduled' : 'manual',
                 ministryContext: state.ministryContext,

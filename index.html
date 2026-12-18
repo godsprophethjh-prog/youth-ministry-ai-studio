@@ -163,7 +163,7 @@
                 <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800/80 space-y-1">
                     <div class="flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-500 font-medium tracking-tight">
                         <span>Youth Ministry AI Studio</span>
-                        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono font-bold">v7.3 Pro</span>
+                        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono font-bold">v7.4 Pro</span>
                     </div>
                     <div class="flex items-center justify-between text-[10px] text-slate-400/90 dark:text-slate-500">
                         <span class="italic font-serif tracking-wide">Crafted by</span>
@@ -203,7 +203,7 @@
 
                 <!-- 우측 액션 버튼들 -->
                 <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-                    <button onclick="quickToggleEngine()" id="headerEngineBtn" title="클릭하여 클라우드 Gemini와 로컬 AI 전환" class="hidden sm:flex px-2.5 py-1.5 rounded-xl bg-indigo-100/90 hover:bg-indigo-200/90 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 text-indigo-800 dark:text-indigo-200 border border-indigo-200/80 dark:border-indigo-800 transition text-[11px] font-bold items-center gap-1">
+                    <button onclick="quickToggleEngine()" id="headerEngineBtn" title="클라우드 Gemini 단일 엔진 모드" class="hidden sm:flex px-2.5 py-1.5 rounded-xl bg-indigo-100/90 hover:bg-indigo-200/90 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 text-indigo-800 dark:text-indigo-200 border border-indigo-200/80 dark:border-indigo-800 transition text-[11px] font-bold items-center gap-1">
                         <span id="headerEngineLabel">☁️ Gemini 우선</span>
                     </button>
                     <button onclick="runCurrentRoomDemo()" title="현재 방 주제에 맞는 데모 대화 재생" class="p-2 sm:px-2.5 sm:py-2 rounded-xl bg-amber-100/90 hover:bg-amber-200/90 dark:bg-amber-900/40 dark:hover:bg-amber-900/60 text-amber-900 dark:text-amber-200 transition text-xs font-bold flex items-center gap-1">
@@ -387,12 +387,17 @@
                     </div>
                     <div>
                         <label class="block font-bold mb-1.5 text-slate-700 dark:text-slate-200">Google Gemini API 키</label>
-                        <input
-                            type="password"
-                            id="apiKeyInput"
-                            placeholder="AIzaSy... (API 키 입력)"
-                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
-                        >
+                        <div class="flex gap-2">
+                            <input
+                                type="password"
+                                id="apiKeyInput"
+                                placeholder="AIzaSy... (API 키 입력)"
+                                class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm"
+                            >
+                            <button type="button" onclick="clearGeminiApiKey()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs font-bold shrink-0 transition">
+                                초기화
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -1963,16 +1968,14 @@
                 if (!room) return;
                 const msgs = state.messagesByRoom[rid] || [];
                 totalMsgs += msgs.length;
-                sections.push(buildTranscriptMarkdown(room));
-                sections.push('---
-');
+                sections.push(`## 방 ${selectedIds.indexOf(rid) + 1}. ${room.icon} ${room.title}\n` + buildTranscriptMarkdown(room));
+                sections.push('---\n');
             });
             if (totalMsgs === 0) {
                 showToast('선택한 단톡방에 저장된 대화가 없습니다.');
                 return;
             }
-            const blob = new Blob([sections.join('
-')], { type: 'text/markdown;charset=utf-8' });
+            const blob = new Blob([sections.join('\n')], { type: 'text/markdown;charset=utf-8' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -2396,15 +2399,7 @@
             const apiKey = (state.apiKey || '').trim();
             if (!apiKey) throw new Error('NO_API_KEY');
 
-            const models = [
-                'gemini-3.8-flash',
-                'gemini-3.5-flash-lite',
-                'gemini-4-hydrogen',
-                'gemini-4-neon',
-                'gemini-4-carbon',
-                'gemini-3.1-pro-preview',
-                'gemini-3-flash-preview'
-            ];
+            const models = await getGeminiModelCandidates(apiKey);
             let lastError = null;
 
             let failed503Models = [];
@@ -2712,6 +2707,17 @@
             document.getElementById('settingsModal').classList.remove('hidden');
         }
 
+
+        function clearGeminiApiKey() {
+            state.apiKey = '';
+            const inp = document.getElementById('apiKeyInput');
+            if (inp) inp.value = '';
+            cachedAvailableGeminiModels = null;
+            localStorage.removeItem('ym_gemini_api_key');
+            updateEngineStatusUI();
+            showToast('🔑 저장된 Gemini API 키를 초기화했습니다.');
+        }
+
         function saveSettings() {
             state.apiKey = document.getElementById('apiKeyInput').value.trim();
             state.ministryContext = document.getElementById('ministryContextInput').value.trim() || DEFAULT_MINISTRY_CONTEXT;
@@ -2976,6 +2982,14 @@
                 </div>
                 `;
             }).join('');
+        }
+
+
+        function setAllPastoralIncluded(checked) {
+            (state.pastoralRecords || []).forEach(r => { r.included = Boolean(checked); });
+            saveAllState();
+            renderWeeklyTabBody();
+            showToast(checked ? '✅ 심방 기록을 모두 보고서에 포함했습니다.' : '🗂️ 심방 기록의 보고서 포함을 모두 해제했습니다.');
         }
 
         function togglePastoralIncluded(id, checked) {
@@ -3401,7 +3415,11 @@
                         <div class="text-xs text-emerald-900 dark:text-emerald-200">
                             <strong>🤝 심방 기록 보고서 포함 선택:</strong> 체크된 심방 기록만 이번 주 보고서 <strong>[2. 이번주 심방내용]</strong>에 반영되고, 해제된 기록은 아카이브에만 남습니다.
                         </div>
-                        <button type="button" onclick="closeModal('weeklyReportModal'); openPastoralModal();" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0">심방함 열기</button>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="setAllPastoralIncluded(true)" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-200 text-xs font-bold">전체 포함</button>
+                            <button type="button" onclick="setAllPastoralIncluded(false)" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold">전체 해제</button>
+                            <button type="button" onclick="closeModal('weeklyReportModal'); openPastoralModal();" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">심방함 열기</button>
+                        </div>
                     </div>
                     <div class="space-y-2">
                         ${records.map(r => {
@@ -3974,7 +3992,7 @@
             const kst = getKstDateParts();
             const nowIso = new Date().toISOString();
             const backupPayload = {
-                version: 'v7.3 Pro',
+                version: 'v7.4 Pro',
                 exportedAt: kst.todayStr,
                 backupMode: isAuto ? 'scheduled' : 'manual',
                 ministryContext: state.ministryContext,

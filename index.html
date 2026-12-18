@@ -400,7 +400,59 @@
                         </div>
                     </div>
                 </div>
-            </div>
+
+                <div class="pt-2 border-t border-slate-200/80 dark:border-slate-800">
+                    <label class="block font-bold mb-1.5 text-slate-700 dark:text-slate-200">문맥 반영 대화 수 (최근 N개)</label>
+                    <select id="contextLimitSelect" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+                        <option value="4">최근 4개 (빠름·저용량)</option>
+                        <option value="6">최근 6개 (기본)</option>
+                        <option value="10">최근 10개 (상세)</option>
+                    </select>
+                </div>
+
+                <div class="pt-2 border-t border-slate-200/80 dark:border-slate-800">
+                    <label class="block font-bold mb-1.5 text-slate-700 dark:text-slate-200">우리 청소년부 공통 사역 배경</label>
+                    <textarea
+                        id="ministryContextInput"
+                        rows="3"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs leading-relaxed"
+                    ></textarea>
+                </div>
+
+                <div class="pt-3 border-t border-slate-200/80 dark:border-slate-800 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="font-bold text-xs text-slate-700 dark:text-slate-200">💾 전체 사역 데이터 통합 백업 · 복원</span>
+                        <span class="text-[10px] text-slate-400">대화·심방함·주간DB·PDF자료 통합</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="exportFullWorkspaceBackup()" class="py-2 px-3 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                            <span>⬇️</span> 전체 백업 저장
+                        </button>
+                        <label class="py-2 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition">
+                            <span>⬆️</span> 백업 파일 복원
+                            <input type="file" accept=".json" onchange="importFullWorkspaceBackup(event)" class="hidden">
+                        </label>
+                    </div>
+                    <div class="p-3 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-900/60 space-y-2">
+                        <div class="flex items-center justify-between text-xs font-bold text-amber-950 dark:text-amber-200">
+                            <span>⏰ 주기적 백업 알림 · 자동 저장</span>
+                            <span id="backupScheduleBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-200/80 dark:bg-amber-900/70 text-amber-900 dark:text-amber-100">꺼짐</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <select id="backupIntervalSelect" class="flex-1 px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200">
+                                <option value="off">주기 백업 안 함 (수동만)</option>
+                                <option value="weekly">일주일마다 (7일)</option>
+                                <option value="monthly">한달마다 (30일)</option>
+                            </select>
+                            <button type="button" onclick="exportFullWorkspaceBackup()" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-extrabold shrink-0 transition">
+                                지금 백업
+                            </button>
+                        </div>
+                        <p id="backupScheduleStatusText" class="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                            마지막 백업 기록이 없습니다.
+                        </p>
+                    </div>
+                </div>
             </div>
             <div class="px-5 py-3.5 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex justify-end gap-2">
                 <button onclick="closeModal('settingsModal')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700">취소</button>
@@ -4274,6 +4326,11 @@
         }
 
         // 앱 초기화 실행
+        
+        window.addEventListener('error', function(e) {
+            try { showToast('⚠️ 스크립트 오류: ' + (e.message || '알 수 없는 오류')); } catch (_) {}
+        });
+
         window.addEventListener('DOMContentLoaded', () => {
             const chatContainer = document.getElementById('chatContainer');
             if (chatContainer) {

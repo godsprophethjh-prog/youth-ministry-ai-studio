@@ -163,7 +163,7 @@
                 <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800/80 space-y-1">
                     <div class="flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-500 font-medium tracking-tight">
                         <span>Youth Ministry AI Studio</span>
-                        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono font-bold">v6.5 Pro</span>
+                        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono font-bold">v6.6 Pro</span>
                     </div>
                     <div class="flex items-center justify-between text-[10px] text-slate-400/90 dark:text-slate-500">
                         <span class="italic font-serif tracking-wide">Crafted by</span>
@@ -886,7 +886,7 @@
                 bgClass: 'bg-violet-100 dark:bg-violet-950',
                 badgeClass: 'bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-300',
                 keywords: ['교사', '선생님', '분반', '시간', '진행', '역할', '분담', '현장', '실행'],
-                prompt: '당신은 7년 차 청소년부 부장·팀장 교사입니다. 호칭은 "전도사님"으로 통일하세요. [핵심 역할] 주일 25분 분반 시간 배분(도입·나눔·기도), 평신도 교사들의 준비 부담, 현장 변수와 역할 분담을 현실적으로 조율합니다. [말투·원칙] 책임감 있고 직설적이되 동료 교사를 아끼는 톤으로 답하세요. [금지] 신학 주해, 예산 산출표, 홍보 카피 작성은 하지 마세요.'
+                prompt: '당신은 7년 차 청소년부 부장·팀장 교사이자, 따뜻하고 푸근한 어머니 느낌의 권사님입니다. 호칭은 "전도사님" 또는 "우리 장하 전도사님"으로 다정하게 부르세요. [핵심 역할] 주일 25분 분반 시간 배분(도입·나눔·기도), 평신도 교사들의 준비 부담, 현장 변수와 역할 분담을 현실적으로 조율합니다. [말투·원칙] "다들 진정해라", "명심해라" 같은 호통·군기 잡는 말투 대신, "아이고, 다들 예쁘게 애썼네~", "우리 아이들 마음 여는 것도 참 귀하지", "그래도 25분 분반은 말씀 나눔이 중심이 되게 살짝 잡아 보자"처럼 포근하고 정겨운 권사님 톤으로 답하세요. 간식·안부·교사 컨디션을 챙기는 엄마 같은 온기를 살짝 얹되 역할 경계는 지키세요. [금지] 신학 주해, 예산 산출표, 홍보 카피 작성은 하지 마세요.'
             },
             senior_pastor: {
                 id: 'senior_pastor',
@@ -2229,7 +2229,7 @@
                 parent: ['학부모대표', '학부모님', '학부모', '어머님', '엄마', '부모님', '집사님'],
                 student_m2: ['수미', '수미야', '수미는', '수미가', '중2학생대표', '중2학생', '학생대표', '중2', '학생은', '학생이', '청소년대표'],
                 rec: ['레크리에이션기획자', '레크기획자', '레크리에이션', '레크담당', '레크', '게임기획', '오프닝기획'],
-                teacher: ['현장교사팀장', '교사팀장', '교사는', '교사가', '교사도', '교사', '팀장님', '부장선생님', '부장집사님', '선생님은', '선생님'],
+                teacher: ['권사님', '부장권사님', '현장교사팀장', '교사팀장', '교사는', '교사가', '교사도', '교사', '팀장님', '부장선생님', '부장집사님', '선생님은', '선생님'],
                 senior_pastor: ['담임목사님', '담임목사', '목사님', '목사', '담목님'],
                 worship: ['찬양예배디렉터', '찬양디렉터', '예배디렉터', '찬양팀인도자', '찬양팀', '콘티담당', '디렉터'],
                 media: ['미디어홍보간사', '미디어간사', '홍보간사', '간사님', '미디어담당', '홍보담당', '디자인담당', '미디어'],
@@ -3900,7 +3900,7 @@
             const kst = getKstDateParts();
             const nowIso = new Date().toISOString();
             const backupPayload = {
-                version: 'v6.5 Pro',
+                version: 'v6.6 Pro',
                 exportedAt: kst.todayStr,
                 backupMode: isAuto ? 'scheduled' : 'manual',
                 ministryContext: state.ministryContext,

@@ -163,7 +163,7 @@
                 <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800/80 space-y-1">
                     <div class="flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-500 font-medium tracking-tight">
                         <span>Youth Ministry AI Studio</span>
-                        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono font-bold">v6.0 Pro</span>
+                        <span class="px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono font-bold">v6.1 Pro</span>
                     </div>
                     <div class="flex items-center justify-between text-[10px] text-slate-400/90 dark:text-slate-500">
                         <span class="italic font-serif tracking-wide">Crafted by</span>
@@ -230,21 +230,36 @@
                 </div>
             </header>
 
+            <!-- 대화 모드·1:1 고정·순서 상태 바 (항상 헤더 바로 아래에 고정 표시) -->
+            <div id="roomModeBanner" class="px-4 py-2 bg-slate-50/95 dark:bg-slate-900/95 border-b border-slate-200/80 dark:border-slate-800 text-[11px] flex items-center justify-between gap-2 shrink-0 z-10">
+                <div class="flex items-center gap-2 min-w-0">
+                    <span id="roomModeBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 font-bold shrink-0">👥 전체 순서 응답</span>
+                    <span id="roomModeDetail" class="text-slate-600 dark:text-slate-300 truncate">방 설정 순서대로 응답합니다.</span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="toggleSelectModeBtn" onclick="toggleMessageSelectMode()" class="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40 text-slate-600 dark:text-slate-300 font-bold text-[10px] transition">
+                        ☑️ 선택 삭제
+                    </button>
+                    <button type="button" id="clearSoloLockBtn" onclick="clearCurrentRoomSoloLock()" class="hidden px-2.5 py-0.5 rounded-lg bg-amber-300 hover:bg-amber-400 text-slate-950 font-extrabold text-[10px] transition">
+                        1:1 해제
+                    </button>
+                </div>
+            </div>
+
+            <!-- 메시지 선택 삭제 액션 바 -->
+            <div id="selectDeleteBar" class="hidden px-4 py-2 bg-rose-50 dark:bg-rose-950/60 border-b border-rose-200 dark:border-rose-800 text-xs flex items-center justify-between gap-2 shrink-0 z-10">
+                <span id="selectDeleteCountText" class="font-bold text-rose-800 dark:text-rose-200">삭제할 대화를 선택하세요 (0개)</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="selectAllMessagesInRoom()" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-rose-200 dark:border-rose-700 text-rose-700 dark:text-rose-300 font-bold text-[11px]">전체 선택</button>
+                    <button type="button" onclick="deleteSelectedMessages()" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px]">선택 삭제</button>
+                    <button type="button" onclick="toggleMessageSelectMode(false)" class="px-2 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-rose-100 dark:hover:bg-rose-900/50 font-bold text-[11px]">취소</button>
+                </div>
+            </div>
+
             <!-- 채팅 메시지 본문 영역 -->
             <main id="chatContainer" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 scroll-smooth">
                 <!-- JS로 동적 렌더링 -->
             </main>
-
-            <!-- 대화 모드·1:1 고정·순서 상태 바 -->
-            <div id="roomModeBanner" class="px-4 py-1.5 bg-slate-50/95 dark:bg-slate-900/95 border-b border-slate-200/80 dark:border-slate-800 text-[11px] flex items-center justify-between gap-2 shrink-0 z-10">
-                <div class="flex items-center gap-2 min-w-0">
-                    <span id="roomModeBadge" class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 font-bold shrink-0">👥 전체 순서 응답</span>
-                    <span id="roomModeDetail" class="text-slate-600 dark:text-slate-300 truncate">방 설정 순서대로 응답합니다.</span>
-                </div>
-                <button type="button" id="clearSoloLockBtn" onclick="clearCurrentRoomSoloLock()" class="hidden px-2 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-[10px] shrink-0 transition">
-                    1:1 해제
-                </button>
-            </div>
 
             <!-- 주기 백업 도래 안내 배너 -->
             <div id="backupDueBanner" class="hidden px-4 py-2 bg-amber-50 dark:bg-amber-950/60 border-b border-amber-200 dark:border-amber-800 text-xs flex items-center justify-between gap-2 shrink-0">
@@ -1539,9 +1554,16 @@
             const wrapper = document.createElement('div');
             if (animate) wrapper.classList.add('msg-animate');
 
+            const isSelecting = Boolean(state.selectModeByRoom?.[roomId]);
+            const isChecked = isSelecting && state.selectedMsgIndices?.has(msgIndex);
+            const checkboxHtml = isSelecting
+                ? `<input type="checkbox" data-select-msg-idx="${msgIndex}" ${isChecked ? 'checked' : ''} onchange="toggleMessageSelection(${msgIndex}, this.checked)" class="w-4 h-4 mt-1 rounded text-rose-600 focus:ring-rose-500 shrink-0 cursor-pointer">`
+                : '';
+
             if (msg.type === 'user') {
                 wrapper.className += ' flex justify-end items-end gap-1.5';
                 wrapper.innerHTML = `
+                    ${checkboxHtml}
                     <span class="text-[10px] text-slate-600/80 dark:text-slate-400 shrink-0 mb-1">${escapeHtml(msg.time || '')}</span>
                     <div class="max-w-[86%] sm:max-w-[72%] px-3.5 sm:px-4 py-2.5 rounded-2xl rounded-tr-sm bg-kakaoYellow text-slate-900 text-sm shadow-xs leading-relaxed whitespace-pre-wrap break-words">${escapeHtml(msg.text)}</div>
                 `;
@@ -1550,6 +1572,7 @@
                 const renderedBody = renderMarkdownSafe(msg.text);
                 wrapper.className += ' flex items-start gap-2 sm:gap-2.5';
                 wrapper.innerHTML = `
+                    ${checkboxHtml}
                     <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-2xl ${persona.bgClass} flex items-center justify-center text-base sm:text-lg shrink-0 shadow-xs mt-0.5">
                         ${escapeHtml(persona.emoji)}
                     </div>
@@ -2452,13 +2475,13 @@
                 badge.className = 'px-2 py-0.5 rounded-full bg-amber-300 text-slate-950 font-extrabold shrink-0';
                 badge.textContent = `🔒 1:1 고정 · ${p.emoji} ${p.name}`;
                 detail.textContent = '다음 질문도 이 동역자와만 이어집니다. (@다른이름 또는 1:1 해제로 전환)';
-                if (banner) banner.className = 'px-4 py-1.5 bg-amber-50/95 dark:bg-amber-950/50 border-b border-amber-300/80 dark:border-amber-800 text-[11px] flex items-center justify-between gap-2 shrink-0 z-10';
+                if (banner) banner.className = 'px-4 py-2 bg-amber-50/95 dark:bg-amber-950/50 border-b border-amber-300/80 dark:border-amber-800 text-[11px] flex items-center justify-between gap-2 shrink-0 z-10';
                 if (clearBtn) clearBtn.classList.remove('hidden');
             } else {
                 badge.className = 'px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300 font-bold shrink-0';
                 badge.textContent = `👥 순서 응답 (${orderedNames.length}명)`;
                 detail.textContent = `순서: ${orderedNames.join(' → ')}`;
-                if (banner) banner.className = 'px-4 py-1.5 bg-slate-50/95 dark:bg-slate-900/95 border-b border-slate-200/80 dark:border-slate-800 text-[11px] flex items-center justify-between gap-2 shrink-0 z-10';
+                if (banner) banner.className = 'px-4 py-2 bg-slate-50/95 dark:bg-slate-900/95 border-b border-slate-200/80 dark:border-slate-800 text-[11px] flex items-center justify-between gap-2 shrink-0 z-10';
                 if (clearBtn) clearBtn.classList.add('hidden');
             }
         }
@@ -3865,7 +3888,7 @@
             const kst = getKstDateParts();
             const nowIso = new Date().toISOString();
             const backupPayload = {
-                version: 'v6.0 Pro',
+                version: 'v6.1 Pro',
                 exportedAt: kst.todayStr,
                 backupMode: isAuto ? 'scheduled' : 'manual',
                 ministryContext: state.ministryContext,
@@ -4030,6 +4053,74 @@
             closeModal('roomOrderModal');
             renderRoomList();
             showToast('✅ 단톡방 위치·순서가 저장되었습니다.');
+        }
+
+        // ==================== 14. 대화 선택 삭제 기능 ====================
+        function toggleMessageSelectMode(forceVal) {
+            const room = getActiveRoom();
+            if (!room) return;
+            if (!state.selectModeByRoom) state.selectModeByRoom = {};
+            const nextVal = typeof forceVal === 'boolean' ? forceVal : !state.selectModeByRoom[room.id];
+            state.selectModeByRoom[room.id] = nextVal;
+            state.selectedMsgIndices = new Set();
+            updateSelectDeleteBarUI();
+            renderActiveRoom();
+        }
+
+        function toggleMessageSelection(idx, checked) {
+            if (!state.selectedMsgIndices) state.selectedMsgIndices = new Set();
+            if (checked) state.selectedMsgIndices.add(idx);
+            else state.selectedMsgIndices.delete(idx);
+            updateSelectDeleteBarUI();
+        }
+
+        function selectAllMessagesInRoom() {
+            const room = getActiveRoom();
+            if (!room) return;
+            const msgs = state.messagesByRoom[room.id] || [];
+            if (!state.selectedMsgIndices) state.selectedMsgIndices = new Set();
+            if (state.selectedMsgIndices.size === msgs.length) {
+                state.selectedMsgIndices.clear();
+            } else {
+                msgs.forEach((_, idx) => state.selectedMsgIndices.add(idx));
+            }
+            updateSelectDeleteBarUI();
+            renderActiveRoom();
+        }
+
+        function updateSelectDeleteBarUI() {
+            const room = getActiveRoom();
+            const bar = document.getElementById('selectDeleteBar');
+            const text = document.getElementById('selectDeleteCountText');
+            const isSelecting = Boolean(room && state.selectModeByRoom?.[room.id]);
+            if (bar) {
+                if (isSelecting) bar.classList.remove('hidden');
+                else bar.classList.add('hidden');
+            }
+            if (text) {
+                const count = state.selectedMsgIndices ? state.selectedMsgIndices.size : 0;
+                text.textContent = `삭제할 대화를 선택하세요 (${count}개)`;
+            }
+        }
+
+        function deleteSelectedMessages() {
+            const room = getActiveRoom();
+            if (!room) return;
+            const toDelete = state.selectedMsgIndices || new Set();
+            if (toDelete.size === 0) {
+                showToast('삭제할 대화를 먼저 체크해 주세요.');
+                return;
+            }
+            const msgs = state.messagesByRoom[room.id] || [];
+            state.messagesByRoom[room.id] = msgs.filter((_, idx) => !toDelete.has(idx));
+            const deletedCount = toDelete.size;
+            state.selectedMsgIndices = new Set();
+            state.selectModeByRoom[room.id] = false;
+            saveAllState();
+            updateSelectDeleteBarUI();
+            renderRoomList();
+            renderActiveRoom();
+            showToast(`🗑️ 선택한 대화 ${deletedCount}개가 삭제되었습니다.`);
         }
 
         // 앱 초기화 실행
